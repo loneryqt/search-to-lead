@@ -1,0 +1,20 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Local data / runtime outputs
+*.db
+*.sqlite
+*.sqlite3
+private/
+data/
+uploads/
+logs/
+
+# Dependencies and OS files
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
