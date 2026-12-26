@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 *.local
+client_secret*.json
+service-account*.json
 
 # Local data / runtime outputs
 *.db

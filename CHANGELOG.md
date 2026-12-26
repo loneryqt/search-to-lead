@@ -2,13 +2,23 @@
 
 本仓库记录的是**蓝图原则、架构决策与实战避坑规则**的演进，不维护绑定特定技术栈的模板代码。
 
-## Unreleased
+## v1.1.0 · 2026-12-26
 
+- **独立拆分工作台专版仓库**：
+  - 拆出独立公开仓库 [`loneryqt/search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench)，专门服务已有网站、仅需搭建 Local-First 归因与流量巡检工作台的用户（脱离 M1–M6 整站建设内容，自带专属 AI 启动指令与完整专题子页）；本仓继续保留 `M1–M7` 全链路并在 `README.md`、`DIRECTION.md` 与 `docs/04` 提供双仓互链。
 - **M4 AI 搜索 / GEO 校准（对齐 2026 官方口径与实证研究）**：
   - 将 `/llms.txt` 从“GEO 抓手”降级为“可选、低成本、无害、不当 KPI”，明确 Google Search 官方 `ai-optimization-guide` 不要求 AI 专用文件、机械 chunking、专门面向 AI 改写或特殊 Schema；
   - 将 `Content-Signal` 改为按商业模式决策（区分出版商与新品牌 B2B/SaaS/工具站，避免盲写 `ai-train=no`），注明省略语义、声明性边界、GSC `Syntax not understood` 无害提示及 GSC 生成式 AI 开关与 `Google-Extended` 的区别；
   - 补入非同质化一手内容、站外实体一致性（应对 `query fan-out`）、关键数字时间限定（严禁无实质变更篡改日期/`lastmod`）、Bing AI Performance / GSC / GA4 AI 引荐分组测量基线、`Web Bot Auth`（RFC 9421）爬虫身份核验，以及基于 `arXiv:2607.14035` 的证据强度梯度边界；
   - 同步对齐 `DIRECTION.md`、`README.md`、`docs/03-security-ops-and-release.md`、`docs/04-search-to-lead-workbench.md` 与 `docs/05-pitfalls-and-checklists.md`。
+- **M6 边缘反商业爬虫与源站日志清洗实战升级**：
+  - 补充 Cloudflare Free 套餐三大边缘坑：商业 SEO 爬虫（Ahrefs/Semrush/MJ12/DataForSEO 等）常在 `cf.client.bot` 白名单内须单独阻断（附带 SERP 间接估算的客观边界）、单条限速规则与排除策略，以及自用批量审计的零污染 `Self-QA` 专用放行通道；
+  - 补充日志侧防误杀与高阶反爬指纹：旧浏览器正则锁死低版本上界防误杀 `Firefox 150+`、核验爬虫与缺失静态图标优先于 `404` 判定防同 IP 连坐、WebP+JPG 双图整站扒站器零误伤指纹。
+- **M7 工作台防失真口径、本地回环安全与跨平台前端避坑**：
+  - 新增 6 条统计口径防失真红线（跨层不双计且静态缓存不稀释恶意率、内存盐哈希跨天去重、纯自测地区窗口回退防泄露、UTC/PT 跨时区对齐与半日假警报、系统协议文件剔除与 ISO 国家代码归一化、同屏一致分子分母与独立纵轴分面趋势），并补充多站隔离与零追踪站点防 `NaN` 兜底；
+  - 新增本地回环安全与工程防线（OAuth 切 `Production` 防 7 天过期、`state` 纯内存先于 `?error=` 校验、回环 `Host`/`Origin`/CSRF/`CSP`/`no-store`、`.env` 原子 `0600` 写回、出站 25MB 上限、Windows 经 `ssh` `stdin` 管道传脚本防 `ENAMETOOLONG` 与 `--` 选项注入）；
+  - 新增控制台前端避坑（Fritsch-Carlson `monotoneX` 单调样条防过冲、Windows 1px 纵向假滚动条、`AbortController` 切换竞态守卫、监听防泄漏、弹出层互斥、安全 Markdown 预览与 `1024px` 紧凑排版）。
+- **仓库护栏完善**：新增去私有化的 `AGENTS.md` 开源脱敏与按需加载规则，并在 `.gitignore` 补齐 `.obsidian/` 忽略项。
 
 ## v1.0.0 · 2026-12-20
 

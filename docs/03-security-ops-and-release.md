@@ -44,6 +44,14 @@
   - **CDN 边缘字段**：如 Cloudflare 的 `cf.client.bot`；
   - **`Web Bot Auth`（IETF 草案 / RFC 9421 HTTP Message Signatures）**：自动化/Agent 请求正从 UA/IP 列表转向非对称密码学签名（例如 OpenAI 的云端浏览/Agent 流量已采用，Cloudflare / Akamai / AWS / Vercel 等边缘已支持验证）。注意它只解决**身份验证**，放行或限流策略仍由站点自行决定。
 - **严禁误封合规与可用性扫描器**：若启用了云端 CMP 扫描器（如 `Cookiebot/1.0`，常来自欧洲节点）或合规巡检探针，WAF 与防火墙**必须放行**（否则后台在线检测会报错失效），仅在日志分析与统计看板中单独归栏、不与真人流量混算。
+- **反商业 SEO 侦察爬虫与免费版边缘 WAF 三个实战坑**：
+  - **商业情报爬虫常在 CDN `Verified Bot` 白名单内**：像 `AhrefsBot`、`SemrushBot`（含 `SiteAuditBot`）、`MJ12bot`、`DataForSeo`、`DotBot` 等商业 SEO/情报爬虫在部分 CDN（如 Cloudflare）中命中 `cf.client.bot`。若阻断规则习惯性加上 `not cf.client.bot` 会直接失效——针对商业情报/采集工具的自定义 `403` 规则应刻意**不加 `not cf.client.bot`**，并可配合 `robots.txt` 显式 `Disallow: /` 降噪（同时保持 Google / Bing / ChatGPT / Claude / Perplexity 等官方搜索与 AI 助手正常放行）；同时须保持客观预期：WAF + `robots.txt` 可挡住外部工具直抓站内结构与源码，但无法阻止其通过公开搜索引擎结果页（SERP）与第三方外链间接推算公开排名。
+  - **免费套餐限速配额整合**：免费边缘套餐限速规则往往极少（如 Cloudflare Free 全 Zone 仅 1 条 Rate Limiting 规则，固定 `10s` 窗口返回 `429`），建议将 `/api/*` 与非静态 HTML 合并到同一条温和限速规则，并显式排除静态资源路径（如 `/assets/`、`.css`/`.js`）与 `cf.client.bot`。
+  - **自用批量审计零污染通道**：用本地爬虫或无头浏览器（Screaming Frog / Playwright / Python）自查自家站点时，**严禁为了跑审计临时关掉线上 WAF**，也勿用极短裸 UA（易撞边缘 Browser Integrity Check 返回 `403`）；应采用“标准现代浏览器 UA 前缀 + 专属审计尾标（如 `<Brand>QA/1.0`）”并限速（如每页间隔 ≥ 1.5s），在 WAF 中精确豁免并在日志分析中自动归入 `Self-QA`，既稳定放行又不污染真实访客统计。
+- **源站日志清洗防误杀与高阶扒站器指纹（对接 M7）**：
+  - **旧浏览器黑名单正则必须锁死低版本上界**：拦截古董浏览器版本时严禁写高段通配（例如匹配 `<110` 的 Firefox 须严格限制低段上界），否则会随浏览器正常演进把 `Firefox 150+` 等真实新版本访客全数误杀为伪造 UA；
+  - **验证爬虫、`Self-QA` 与缺失静态图标必须优先于 `404` 判定**：真实访客浏览器自动请求缺失的 `/favicon.ico` 或 `/apple-touch-icon.png` 触发几次 `404` 属正常现象；若把 `status == 404` 排在静态资源与已核验爬虫之前，极易触发同 IP 连坐把当天正常访客浏览全数抹除；
+  - **绕过“零静态资源”规则的高阶扒站器指纹**：为保护企业办公楼共享 NAT 不宜一刀切封禁高并发，但可用两条零误伤硬指纹自动剥离整站扒站器：① 单秒无 `Referer` 高并发拉取多页，或伴随敏感路径（如 `/.docker/config.json`、`/.env`）探测；② 极短时间按 DOM 顺序遍历全站并同时下载多组 `<picture>` 中的 `.webp` 与降级 `.jpg/.png` 双份图片（真实现代浏览器绝不会同时拉取同一张图的 WebP 与降级 JPG）。
 
 ---
 

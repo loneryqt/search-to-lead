@@ -52,7 +52,7 @@
 | **已有官网 / 独立站，但没转化或广告不过审** | `M2` 多角色访客盲审与合规页、`M3` 邮件认证与防滥用、`M4` Schema 与独立着陆页、`M5` 转化事件与合规横幅 | 推翻重做整站技术栈 |
 | **DTC 电商 / SaaS / 内容变现站** | 按各子页的**商业模式对照表**替换 `M2` 信任锚点、`M4` Schema 类型（如 `Product`/`SoftwareApplication`/`Article`）与 `M5` 转化漏斗 | 仅面向 B2B 询价篮或无标价目录的条款 |
 | **自建 VPS + 反代 / 工程团队** | `M1`–`M6` 全链路基线（含三类托管安全选型、地理分流防串缓存、跨平台发包与独立验包） | 无（按业务裁剪字段即可） |
-| **已有自然搜索或投放流量，想看清真实归因** | `M5` 零 PII 埋点 + 四层防污染 + API 拉数、`M7` Search-to-Lead 本地归因工作台 | 建站与重装部署部分 |
+| **已有自然搜索或投放流量，想看清真实归因** | `M5` 零 PII 埋点 + 四层防污染 + API 拉数、`M7` Search-to-Lead 本地归因工作台（或直接使用独立拆分的 [**search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench) 工作台专版仓） | 建站与重装部署部分 |
 
 ---
 
@@ -140,12 +140,13 @@ flowchart LR
 
 ### M7 · Search-to-Lead 本地归因工作台蓝图
 - **核心目标**：低成本、全本地（Local-First）合并 GSC 搜索词与 GA4/后端真实转化数据，回答“哪组词、哪张页真带来了有效客户，访客卡在哪一步”。
+- **独立专版仓库**：如果你已经拥有运行中的独立站，只想聚焦“本地归因与流量巡检工作台”而跳过 `M1–M6` 建站流程，可直接前往独立拆分的 [**search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)。
 - **主线动作**：
-  1. 采用 **全本地轻量全栈 + SQLite 增量历史库**（突破 GSC 16 个月保存期与日配额），将核心层（GSC + GA4 + 可配置事件映射）与可选插件层（后端脱敏对账、源站爬虫日志、Bing/CDN）解耦；
-  2. 放弃脆弱的无头浏览器点网页配置方案，按技术水平从 **三档授权（A 一键过审 OAuth / B `gcloud` 静默服务账号 / C `gcloud` + Desktop JSON + AI 伴飞）** 中任选其一，并明确 Google 官方分析 API **免费且无需外币信用卡**；
-  3. 配套开机 **`doctor` 自检器**（检测代理/TUN、`127.0.0.1` 回调绕过、API 启用与资源精确匹配）与 **9 大模块**（①–④ 核心基石 + ⑤–⑨ 漏斗/后端对账/机会词雷达/三层洁净默认开关/AI 参谋周报）。
-- **致命红线**：绝不把用户凭据或全站数据上传到第三方中心库；工作台拉数层默认开启生产主域、上线起始日与非内部流量三层洁净过滤，防止历史自测与合规扫描器误导投放决策。
-- **详看细则**：[`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md)
+  1. 采用 **全本地轻量全栈 + SQLite 增量历史库**（突破 GSC 16 个月保存期与日配额），将核心层（GSC + GA4 + 可配置事件映射）与可选插件层（后端脱敏对账、源站爬虫日志、Bing/CDN）解耦，并支持多站隔离与零追踪站点兼容；
+  2. 放弃脆弱的无头浏览器点网页配置方案，按技术水平从 **三档授权（A 一键过审 OAuth / B `gcloud` 静默服务账号 / C `gcloud` + Desktop JSON + AI 伴飞）** 中任选其一，并明确 Google 官方分析 API **免费且无需外币信用卡**（OAuth 自用切 `Production` 避免 7 天过期）；
+  3. 配套开机 **`doctor` 自检器**（检测代理/TUN、`127.0.0.1` 回调绕过、API 启用与资源精确匹配）、**本地回环安全加固**与 **9 大模块**（①–④ 核心基石 + ⑤–⑨ 漏斗/后端对账/机会词雷达/三层洁净默认开关/AI 参谋周报），严守防失真统计口径与可视化零过冲基线。
+- **致命红线**：绝不把用户凭据或全站数据上传到第三方中心库；工作台拉数层默认开启生产主域、上线起始日与非内部流量三层洁净过滤；禁止静态缓存稀释恶意率、边缘与源站 404 双计及忽略本地回环 Host/Origin/CSRF 防护。
+- **详看细则**：[`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) · 独立专版 [**search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)
 
 ---
 
@@ -156,5 +157,5 @@ flowchart LR
 | [`docs/01-site-trust-and-inquiry.md`](./docs/01-site-trust-and-inquiry.md) | 静态直出与响应基线、5 类商业模式信任/盲审对照、先落盘后发信、防自动回执滥用与邮件认证 | `M1` `M2` `M3` |
 | [`docs/02-seo-geo-and-analytics.md`](./docs/02-seo-geo-and-analytics.md) | 5 类商业模式 Schema/事件对照、4 梯队搜索与 GEO、免费 CMP 与认证边界、欧美地理分流 + GPC、GTM/GA4 四层防污染与 API 自动化 | `M4` `M5` |
 | [`docs/03-security-ops-and-release.md`](./docs/03-security-ops-and-release.md) | 托管平台 vs 自建 VPS 安全基线、四层防线踩坑、真假爬虫与合规扫描器、地理分流缓存防串、Windows→Linux 发包与独立验包 | `M6` |
-| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | Local-First 工作台架构、`gcloud` 真实边界与 A/B/C 三档授权、第 0 步网络代理与 `doctor` 自检、①–⑨ 模块与三层数据洁净开关 | `M7` |
+| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | Local-First 工作台架构与多站/零追踪兼容、`gcloud` 与 A/B/C 授权、代理/`doctor` 与回环安全、①–⑨ 模块、6 条防失真口径与前端避坑（亦提供独立专版仓） | `M7` |
 | [`docs/05-pitfalls-and-checklists.md`](./docs/05-pitfalls-and-checklists.md) | 跨模块高频大坑速查表、M1–M7 逐章完整验收清单、人机分工边界、公开/开源前脱敏与密钥防泄露清单 | 全局 |

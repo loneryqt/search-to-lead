@@ -28,6 +28,11 @@
 | 反代管理面板的普通 `POST` 登录请求无限挂死、100s 后报 `499` | Nginx 写死了 `proxy_set_header Connection "upgrade";` | 改用 `map $http_upgrade $connection_upgrade` 仅在 WebSocket 请求时升级 | `M6` |
 | Windows 打的 ZIP 传到 Linux 解压后目录全扁平错位 | 使用了 PowerShell `Compress-Archive`（写入反斜杠 `\`） | 改用 Python `zipfile` 强制 POSIX `/` 路径，并配 `SHA256SUMS` 与解压后 `touch` | `M6` |
 | 桌面 OAuth 授权成功却回跳失败或 CLI 报 TLS 超时 | 浏览器走了代理但终端没走代理，或代理没把 `127.0.0.1`/`localhost` 设为直连绕过 | CLI 显式配 `HTTP_PROXY`/`HTTPS_PROXY`（或开 TUN），并将 `127.0.0.1` / `localhost` 加入代理 Bypass | `M7` |
+| Cloudflare 边缘规则拦 `AhrefsBot`/`SemrushBot` 却依然放行 | 商业 SEO 爬虫多位于 `cf.client.bot` 白名单内，规则误加了 `not cf.client.bot` | 阻断商业 SEO/采集工具的自定义规则刻意不加 `not cf.client.bot`，并可配合 `robots.txt` 显式拒绝 | `M6` |
+| 日志清洗把最新 `Firefox 150+` 或缺失 `/favicon.ico` 的真实访客整日抹除 | 古董浏览器正则未锁低版本上界；`404` 判定排在已核验爬虫与静态图标之前触发同 IP 连坐 | 旧浏览器正则严格锁死低版本上界；核验爬虫、`Self-QA` 与缺失静态资源优先于 `404` 判定 | `M6` / `M7` |
+| 本地工作台每周都要重新登 Google，或 Windows 远程拉日志报 `ENAMETOOLONG` | GCP OAuth 同意屏幕停在 `Testing`（7 天失效）；把长脚本 Base64 塞进 Windows `ssh` 命令行参数 | OAuth 切 `Production` 并重新授权一次（未验证自用限 100 用户）或用服务账号；远端脚本改经 `ssh ... -- <host>` 的 `stdin` 管道直传 | `M7` |
+| 看板恶意率被大幅稀释、跨天去重乱跳、去自测窗口反向泄露或零追踪站显示 `NaN` | 静态缓存直出混入分母、边缘与源站 404 双计、短窗覆盖长窗、空数组错误回退或漏判可选数据源 | 仅对日期交集做非静态净合表；盐哈希实算并校验双端日期；按任意行判断回退；零追踪站显式兜底 | `M7` |
+| 累计折线图在平台期“先升后降”穿破 0 轴，或 Windows 标签栏出现 1px 假滚动条 | 普通 Catmull-Rom 样条过冲；`overflow-x: auto` 隐式激活 `overflow-y: auto` 叠加 `bottom: -1px` | 改用 Fritsch-Carlson `monotoneX` 单调样条；标签栏底线改 `bottom: 0` 并显式 `overflow-y: hidden` | `M7` |
 
 ---
 
@@ -65,15 +70,16 @@
 - [ ] GTM 已关闭默认自动采集用户数据并已「发布」；GA4 三项数据过滤器启用；自动化测试脚本已拦截统计域名改断言 `window.dataLayer`；API Token 文件已在 `.gitignore` 排除。
 
 ### M6 · 安全、缓存与发包（按托管轨道分项核对）
-- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；
+- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；若需拦截商业 SEO 侦察爬虫，自定义规则未误加 `not cf.client.bot`，且已为自用批量审计配置带标准浏览器前缀的专属 `Self-QA` 放行通道；
 - [ ] **轨道 A（Serverless / 边缘托管）**：密钥仅存平台加密 Secrets 且未打入前端构建产物，边缘 WAF 放行真爬虫与合规扫描器，缓存排除规则生效；
 - [ ] **轨道 B（全托管 SaaS）**：后台账号 2FA 与最小权限协作者已收口，第三方插件已精简审计，隐私/地区设置与隐私条款一致；
 - [ ] **轨道 C（自建 VPS + 反代）**：直连源站 IP 被拒（`geo $realip_remote_addr`）；自建发包路径全为 POSIX `/` 且 SHA-256 一致、不含 `.env*` 与持久化数据、解压后时间戳与 UTC 对齐；日志轮转已干跑验证；**防火墙/SSH 改端口前须确认备选连接畅通并经人确认**。
 
-### M7 · Search-to-Lead 归因工作台
-- [ ] `doctor` 自检通过：3 个 API 连通性、代理/`127.0.0.1` 绕过、Scope 完整度与媒体资源精确匹配全绿；
-- [ ] 拉数层默认启用生产主域、正式起始日与非内部流量三层洁净过滤，且合规扫描器可去噪/单独归栏；
-- [ ] 业务事件映射与站点配置全部外置，本地 SQLite 增量落盘无敏感客户隐私入库。
+### M7 · Search-to-Lead 归因工作台（完整独立验收表亦见 [`search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench)）
+- [ ] `doctor` 自检通过：3 个 API 连通性、代理/`127.0.0.1` 绕过、Scope 完整度与媒体资源精确匹配全绿；OAuth 已切 `Production` 或使用服务账号（无 7 天过期隐患）；
+- [ ] 本地回环服务已加固：校验回环 `Host` / `Origin` + CSRF 头 + 严格 `CSP` + `no-store`、`state` 纯内存且先于 `?error=` 校验、`.env` 原子写回、远端脚本走 `stdin` + `--` 防注入；
+- [ ] 拉数层默认启用生产主域、正式起始日与非内部流量三层洁净过滤；跨层不双计且静态缓存不稀释恶意率；多站独立起算与分区快照、零追踪站无 `NaN`；
+- [ ] 业务事件映射与站点配置全部外置，本地 SQLite 增量落盘无敏感客户隐私入库；折线图零过冲、同屏口径一致、切换站点/时间窗无竞态覆写。
 
 ---
 

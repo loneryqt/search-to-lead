@@ -3,28 +3,26 @@
 > 不维护绑定单一框架的“开发版”代码模板。这里提供一套经过真实生产踩坑、**去行业化与技术栈解耦**的开源 **Blueprint（工程蓝图）**——从搭建可被搜索抓取的站点、建立真实信任与合规防线、保障表单/转化闭环、接入搜索引擎与 AI 搜索、做好零 PII 统计与多地区隐私分流、完成安全与稳定发包，到用 Google 官方免费 API 看清**哪组搜索词与着陆页真正带来了客户或成交**。
 >
 > **用法很简单**：把本仓库主线文档 [`DIRECTION.md`](./DIRECTION.md) 与一条启动指令交给你的 AI 编程助手，让它按你的商业模式（B2B 询盘 / DTC 电商 / SaaS / 服务型 / 内容站）、技术栈和现状按需裁剪、读取对应子页并落地验收。
+>
+> **已有成熟网站、只想要「本地归因与流量巡检工作台」？** 我们已将 M7 工作台拆出为独立公开专版仓库：[**loneryqt/search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)（纯工作台蓝图与专属 AI 启动指令，不含整站建站步骤，直接按需取用）。
 
-**[阅读主线蓝图 DIRECTION.md](./DIRECTION.md) · [本次更新要点（v1.0.0）](#本次更新要点v100--2026-12-20) · [复制 AI 启动指令](#怎么用3-步交给你的-ai) · [文档地图](#文档地图主线--5-个专题子页) · [CHANGELOG](./CHANGELOG.md) · [LICENSE (MIT)](./LICENSE)**
+**[阅读主线蓝图 DIRECTION.md](./DIRECTION.md) · [工作台独立专版仓 ↗](https://github.com/loneryqt/search-to-lead-workbench) · [本次更新要点（v1.1.0）](#本次更新要点v110--2026-12-26) · [复制 AI 启动指令](#怎么用3-步交给你的-ai) · [文档地图](#文档地图主线--5-个专题子页) · [CHANGELOG](./CHANGELOG.md) · [LICENSE (MIT)](./LICENSE)**
 
 ---
 
-## 本次更新要点（v1.0.0 · 2026-12-20）
+## 本次更新要点（v1.1.0 · 2026-12-26）
 
-- **结构重构：拆分主线与注意事项，告别长文臃肿**
-  - [`DIRECTION.md`](./DIRECTION.md) 精简为清晰的 **全链路主线总览**（设计哲学、AI 裁剪入口、M1–M7 核心决策与红线）；
-  - 将细则、避坑记录、对照表与验收标准拆分为 [`docs/`](./docs/) 下 **5 个专题子页**，人类可读性更高，AI 助手也能按需加载对应模块、显著减少无效上下文消耗。
-- **全面提升通用属性：覆盖 5 类独立站商业模式与 3 类托管形态**
-  - 去除特定行业与单一托管架构耦合，为 **B2B 询盘、DTC 电商、SaaS/工具、专业服务、内容站** 提供统一的信任信号、转化闭环、Schema 结构化数据与事件漏斗对照；
-  - 安全与部署章节拆分为 **Serverless / 边缘托管**、**全托管 SaaS 建站平台** 与 **自建 VPS + 反代** 三类托管形态，避免无关运维细节干扰非自建用户。
-- **新增欧美隐私合规、按地区分流与免费 CMP 选型实战（M5 / M6）**
-  - 厘清法规与平台对 CMP 认证的真实边界（GDPR/ePrivacy vs Google AdSense IAB TCF 强制要求），附 5 类免费合规方案对比；
-  - 补全 Consent Mode v2 Advanced 手动拦截顺序、基于边缘国家头（如 `CF-IPCountry` / `CloudFront-Viewer-Country` / `X-Vercel-IP-Country`）的欧美分流、浏览器 `GPC` 自动拒绝广告、`Vary` + 分区 `ETag` 防串缓存、以及移动端横幅网格防重叠避坑。
-- **新增 GA4 / GTM 防数据污染四层防线与工作台洁净默认开关（M5 / M7）**
-  - 补充 GTM 容器「保存 ≠ 发布」与默认开启自动采集用户数据（PII 泄露风险）拦截；
-  - 确立 GA4 网页端三项过滤器 + **自动化测试禁发生产统计、改断言 `window.dataLayer`** 铁律 + 工作台三层默认洁净开关（生产主域、起始日截断、目标市场/非内部流量）及合规扫描器去噪。
-- **补强表单防滥用、发包独立验真与 AI 搜索实测规律（M1 / M3 / M4 / M6）**
-  - 新增**自动回执防垃圾邮件中继**防线（禁止原样回显未清洗访客姓名/链接 + 蜜罐/人机校验 + 日总量上限）；
-  - 补充独立核验最终发包产物（防止预渲染快照过期导致筛选计数错位）、吸顶导航锚点防遮挡，以及 `llms.txt` 与 IndexNow 实测爬取规律。
+- **独立拆分「工作台专版」仓库（按需分流，告别无关建站上下文）**
+  - 新建独立开源专版 [**loneryqt/search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)：面向已有网站、只想搭建 Local-First 归因与流量巡检控制台的团队，彻底剥离 M1–M6 建站细节，提供专属 AI 启动指令与 4 篇工作台专题细则；本仓库继续承担 `M1–M7` 全链路独立站建设与归因主线。
+- **M4 AI 搜索 / GEO 口径校准（对齐 2026 官方口径与实证研究）**
+  - 将 `/llms.txt` 降级为「可选、低成本、无害、不当 KPI」；`Content-Signal` 改为按商业模式决策（区分出版商与新品牌 B2B/SaaS，避免盲写 `ai-train=no`）；补齐一手内容、站外实体印证（应对 `query fan-out`）、关键数字时间限定（严禁伪刷新 `<lastmod>`）、Bing AI Performance / GSC / GA4 AI 引荐测量基线、`Web Bot Auth`（RFC 9421）与 `arXiv:2607.14035` 证据强度梯度边界。
+- **M6 边缘反商业爬虫与日志防误杀实战补强**
+  - 沉淀 Cloudflare Free 套餐三大边缘坑（商业 SEO 爬虫多位于 `cf.client.bot` 白名单须单独拦截、全 Zone 单条限速规则合并策略、自用批量审计零污染 `Self-QA` 通道）；
+  - 补入源站日志清洗防误杀铁律（旧浏览器正则锁死低版本上界防误杀 `Firefox 150+`、核验爬虫与缺失静态图标优先于 `404` 判定防同 IP 连坐、WebP+JPG 双图整站扒站器零误伤指纹）。
+- **M7 工作台防失真口径、本地回环安全与跨平台前端避坑**
+  - 沉淀 6 条数据防失真红线（跨层不双计且静态缓存不稀释恶意率、内存盐哈希跨天去重、纯自测地区窗口回退防泄露、UTC/PT 跨时区与半日假警报、系统协议文件剔除与地区代码归一化、同屏一致分子分母与独立纵轴分面），并补齐多站独立基线与零追踪站防 `NaN`；
+  - 补齐本地回环服务安全基线（OAuth 切 `Production` 防 7 天过期、`state` 纯内存先于 `?error=` 校验、Host/Origin/CSRF/CSP、`.env` 原子写回、Windows `ssh` `stdin` 管道防 `ENAMETOOLONG` 与选项注入），以及 `monotoneX` 单调样条、Windows 1px 假滚动条与 `AbortController` 并发守卫。
+- **仓库工程护栏**：新增去私有化的 [`AGENTS.md`](./AGENTS.md) 脱敏与按需加载规则，并在 [`.gitignore`](./.gitignore) 补齐 `.obsidian/` 忽略项。历史版本要点见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ---
 
@@ -78,7 +76,7 @@ AI 很好，但再强的 AI，也必须建立在**真实的业务场景和真实
 | [`docs/01-site-trust-and-inquiry.md`](./docs/01-site-trust-and-inquiry.md) | **M1–M3 实操与避坑** | 静态直出/水合/响应式、信任与多角色买家盲审、不丢单表单/防回执滥用与邮件四件套 |
 | [`docs/02-seo-geo-and-analytics.md`](./docs/02-seo-geo-and-analytics.md) | **M4–M5 实操与避坑** | 按商业模式选 Schema、4 梯队搜索与 GEO（一手内容/实体印证/`Content-Signal`/测量基线；`llms.txt` 可选）、免费 CMP 与欧美地理分流、GA4/GTM 防污染与 API 自动化 |
 | [`docs/03-security-ops-and-release.md`](./docs/03-security-ops-and-release.md) | **M6 实操与避坑** | 托管平台 vs 自建 VPS 安全基线、四层防护、真假爬虫与合规扫描器、地理分流缓存防串、跨平台发包与独立验包 |
-| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | **M7 本地归因工作台** | Local-First 架构、`gcloud` 能力边界与三档授权、代理/免信用卡/`doctor` 自检、①–⑨ 功能模块与三层数据洁净开关 |
+| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | **M7 本地归因工作台** | Local-First 架构、多站隔离与零追踪兜底、三档授权与回环安全、防失真口径、①–⑨ 模块与前端可视化避坑（亦提供独立专版仓 [`search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench)） |
 | [`docs/05-pitfalls-and-checklists.md`](./docs/05-pitfalls-and-checklists.md) | **踩坑速查与验收总表** | 按症状反查高频大坑、M1–M7 完整验收清单、人机协作红线、开源/发布前脱敏防泄露自检 |
 
 ---
@@ -93,7 +91,7 @@ AI 很好，但再强的 AI，也必须建立在**真实的业务场景和真实
 | **M4 · 让 Google、Bing 和 AI 搜到你** | 按商业模式正确写 JSON-LD（无公开标价别乱套电商 Schema）；一键接 Bing/IndexNow 与 AI 测量基线；以一手内容、站外实体印证与按业务配置的 `Content-Signal` 应对 AI 搜索（`/llms.txt` 降级为可选） | [02-seo-geo-and-analytics.md](./docs/02-seo-geo-and-analytics.md#m4--技术-seoschemaorggeoai-搜索与多平台接入) |
 | **M5 · 合规统计、地理分流与防污染** | 欧盟免弹窗/免费同意横幅与认证边界；按地区分流兼顾欧美合规与归因；挡住测试脚本和 GTM 误采 PII 污染数据 | [02-seo-geo-and-analytics.md](./docs/02-seo-geo-and-analytics.md#m5--零-pii-埋点隐私合规分流与防污染) |
 | **M6 · 安全防护、轻量运维与稳定发包** | 区分托管平台与自建 VPS 各自关注点；挡扫描器和假爬虫但不误杀真爬虫/合规探针；防地理分流串缓存与跨平台打包坑 | [03-security-ops-and-release.md](./docs/03-security-ops-and-release.md) |
-| **M7 · 看懂“哪来的客户”本地看板** | 用 Google 官方免费 API（免绑外币信用卡）把搜索词数据与真实转化合表，数据只存你本机；自带三层洁净过滤与 `doctor` 自检 | [04-search-to-lead-workbench.md](./docs/04-search-to-lead-workbench.md) |
+| **M7 · 看懂“哪来的客户”本地看板** | 用 Google 官方免费 API（免绑外币信用卡）把搜索词数据与真实转化合表，数据只存你本机；自带三层洁净过滤、防失真口径与 `doctor` 自检 | [04-search-to-lead-workbench.md](./docs/04-search-to-lead-workbench.md) · [独立专版仓 ↗](https://github.com/loneryqt/search-to-lead-workbench) |
 
 ---
 
