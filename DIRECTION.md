@@ -113,9 +113,9 @@ flowchart LR
 - **核心目标**：用最小维护成本同时拿稳传统搜索引擎（Google / Bing / 区域引擎）与 AI 搜索引擎（ChatGPT / Perplexity / Claude）的准确收录。
 - **主线动作**：
   1. 按商业模式正确构建 JSON-LD `@graph`（`Organization`、`WebSite`、`BreadcrumbList`、`FAQPage` + 匹配业务的 `Product` / `ItemList` / `SoftwareApplication` / `Service` / `Article`）；
-  2. 按 ROI 梯队接入：**GSC（网域 DNS TXT 验证） → Bing（从 GSC 免验证一键导入）+ IndexNow 秒推 → GEO（开放真 AI 爬虫 + 根目录 `/llms.txt`）→ 视觉/社媒 `sameAs` 与区域引擎**；
+  2. 按 ROI 梯队接入：**GSC（网域 DNS TXT 验证） → Bing（从 GSC 免验证一键导入）+ IndexNow 秒推 → GEO（基础 SEO + 一手内容与站外实体印证 + 按业务配 `Content-Signal` + 测量基线；`/llms.txt` 降级为可选、不当 KPI）→ 视觉/社媒 `sameAs` 与区域引擎**；
   3. 为核心投放词与高意图主题建设**独立静态着陆页**，不把所有搜索与广告流量都丢进首页。
-- **致命红线**：无公开标价/评价的页面严禁硬套电商 `Product` Schema（必报红）；新增 DNS 验证 TXT 时只允许 `Add record`，严禁覆盖既有邮件记录。
+- **致命红线**：无公开标价/评价的页面严禁硬套电商 `Product` Schema（必报红）；新增 DNS 验证 TXT 时只允许 `Add record`，严禁覆盖既有邮件记录；内容无实质变更时严禁篡改发布日期/`<lastmod>` 假装新鲜，新品牌勿照抄默认模板盲写 `ai-train=no`。
 - **详看细则**：[`docs/02-seo-geo-and-analytics.md#m4`](./docs/02-seo-geo-and-analytics.md#m4--技术-seoschemaorggeoai-搜索与多平台接入)
 
 ### M5 · 零 PII 统计、隐私合规分流与防污染体系

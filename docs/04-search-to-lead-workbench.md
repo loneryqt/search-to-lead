@@ -78,9 +78,9 @@
 7. **⑦ SEO 机会词雷达、收录监控 & 真假爬虫/合规扫描器巡检**：
    - 自动筛出“高曝光、排名第 6–20、CTR 偏低”的 Quick-Win 词；
    - 监控 GSC `sitemaps.list` 状态与 IndexNow 推送记录；
-   - 可选解析源站日志，按官方 IP 段/rDNS 区分真假搜索与 AI 爬虫（`Googlebot`、`Bingbot`、`OAI-SearchBot`、`ClaudeBot`、`PerplexityBot`）及 `/llms.txt` 抓取进度，并把 **合规/监测扫描器（如 `Cookiebot/1.0` 等探针）单独归栏**，既不在 WAF 误封也不混入真人 PV。
-8. **⑧ 来源媒介、三层数据洁净默认开关 & 发版时间标线（Deploy Annotations）**：
-   - 对比自然搜索 / 社媒 / 邮件 UTM / 付费广告表现；
+   - 可选解析源站日志，按官方 IP 段/rDNS 及 `Web Bot Auth`（RFC 9421）区分真假搜索与 AI 爬虫（`Googlebot`、`Bingbot`、`OAI-SearchBot`、`ClaudeBot`、`PerplexityBot`）及抓取进度（如部署可选 `/llms.txt` 可顺带观察），并把 **合规/监测扫描器（如 `Cookiebot/1.0` 等探针）单独归栏**，既不在 WAF 误封也不混入真人 PV。
+8. **⑧ 来源媒介、AI 引荐归栏、三层数据洁净默认开关 & 发版时间标线（Deploy Annotations）**：
+   - 对比自然搜索 / AI 引荐（`chatgpt.com`、`perplexity.ai`、`copilot.microsoft.com` / `copilot` 等）/ 社媒 / 邮件 UTM / 付费广告表现（早期 AI 引荐体量通常很小，仅作基线追踪）；
    - **默认开启三层洁净过滤开关（防历史测试与扫描器污染判断）**：
      1. **生产主域锁定（`hostName === '<your-prod-domain>'`）**：永久剥离 `127.0.0.1`、`localhost`、`file://` 与预览域测试数据（另提供「仅看测试域」一键切换供发版验真）；
      2. **正式统计起始日截断**：默认屏蔽上线前密集验收期的测试数据（可手动展开查看）；

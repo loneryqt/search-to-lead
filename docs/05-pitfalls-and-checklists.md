@@ -15,6 +15,7 @@
 | 浏览器网页翻译后条款页出现空括号 `()` 或末尾文字错位 | 正文/法务页滥用内联 `<code>` 标签 | 商业正文与法务条款改用普通文本排版 | `M1` |
 | Google Search Console 全量报红 `offers / review / aggregateRating` 缺失 | 给没有公开零售单价的目录页乱打了 `@type: "Product"` | 无标价目录改用 `CollectionPage` + `ItemList`；有公开真实价格/评价才用 `Product` + `Offer` | `M4` |
 | 提交 Sitemap 瞬间变红「无法抓取」且上次读取时间为空 | 多为 GSC 异步队列前端延迟，或 Windows 压缩包导致文件 `Last-Modified` 超前 UTC | 先查日志确认 `Googlebot` 是否 `200`；部署 Linux 后执行 UTC `touch` 对齐再刷新重提 | `M4` / `M6` |
+| `robots.txt` 加 `Content-Signal` 后 GSC 报 `Syntax not understood`，或新品牌照抄 `ai-train=no` | `Content-Signal` 属扩展偏好声明，Google 尚未原生解析；默认模板偏向出版商版权策略 | 报错不影响抓取与 SEO（可忽略或关托管注入）；新品牌 B2B/SaaS 改用 `ai-train=yes` 或省略 `ai-train` | `M4` |
 | 表单自动回执被用来借自家域名发钓鱼垃圾邮件 | 自动回执把访客填写的 `name`/文本原样发给任意提交邮箱，换 IP 绕过限流 | 加蜜罐 + 无感人机校验 + 每日自动回执上限 + 回执不原样回显未清洗文本/URL | `M3` |
 | 修改了 GTM 设置或关了自动采集用户数据，线上却没生效 | 在 GTM 网页里只点了「保存」（草稿），没点「提交 → 发布」 | 每次改完 GTM 必须点击「提交 → 发布」新版本并刷新复核 | `M5` |
 | GA4 报表混入大量 `127.0.0.1`、自测转化或无停留峰值 | 自动化脚本向生产发包；主机名过滤误填正则；云端合规扫描器未去噪 | 自动化测试拦截统计域名改断言 `window.dataLayer`；GA4 主机名用纯子串「包含」；看板开三层洁净过滤 | `M5` / `M7` |
@@ -53,7 +54,8 @@
 ### M4 · SEO / GEO 与多平台接入
 - [ ] 所有 JSON-LD 可无错解析，Schema 类型与商业模式匹配（无公开标价目录未误用 `Product`），`FAQPage` 与可见正文逐条对应；
 - [ ] `sitemap.xml` 仅含规范可索引页，排除 `noindex` 与过渡页，MIME 与 `<lastmod>` 正常；
-- [ ] `robots.txt` 以及（在托管平台允许自定义根目录文件时）`llms.txt`、`<indexnow-key>.txt` 公网可直读 `200`；
+- [ ] `robots.txt`、`sitemap.xml` 及 `<indexnow-key>.txt` 公网可直读 `200`（如部署可选的 `/llms.txt`，仅作无害辅助、不当 KPI）；若配置 `Content-Signal`，策略已按商业模式选取（新品牌勿盲写 `ai-train=no`），关键数字已加时间限定且未篡改日期/`<lastmod>` 刷新鲜度；
+- [ ] 已按需接入 Bing AI Performance、GSC 生成式 AI 报告/展示开关（已区分 `Google-Extended`）与 GA4 AI 引荐分组，站外实体与 `Organization.sameAs` 保持一致；
 - [ ] 新增验证 DNS `TXT` 前后既有企业邮箱记录完整无损；**各平台账号授权、认领与广告关联由人完成**。
 
 ### M5 · 隐私统计与防污染
@@ -63,7 +65,7 @@
 - [ ] GTM 已关闭默认自动采集用户数据并已「发布」；GA4 三项数据过滤器启用；自动化测试脚本已拦截统计域名改断言 `window.dataLayer`；API Token 文件已在 `.gitignore` 排除。
 
 ### M6 · 安全、缓存与发包（按托管轨道分项核对）
-- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；
+- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；
 - [ ] **轨道 A（Serverless / 边缘托管）**：密钥仅存平台加密 Secrets 且未打入前端构建产物，边缘 WAF 放行真爬虫与合规扫描器，缓存排除规则生效；
 - [ ] **轨道 B（全托管 SaaS）**：后台账号 2FA 与最小权限协作者已收口，第三方插件已精简审计，隐私/地区设置与隐私条款一致；
 - [ ] **轨道 C（自建 VPS + 反代）**：直连源站 IP 被拒（`geo $realip_remote_addr`）；自建发包路径全为 POSIX `/` 且 SHA-256 一致、不含 `.env*` 与持久化数据、解压后时间戳与 UTC 对齐；日志轮转已干跑验证；**防火墙/SSH 改端口前须确认备选连接畅通并经人确认**。

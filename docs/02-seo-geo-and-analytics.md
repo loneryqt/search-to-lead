@@ -26,10 +26,38 @@
 |---|---|---|---|
 | **第 1 梯队** | **Google Search Console (GSC)** | Google 自然搜索核心数据与索引控制 | 选 **网域（Domain）** 属性，优先用 **DNS `TXT` 验证**（零代码入侵、覆盖全子域）。**铁律：只能 `Add record` 新增，严禁修改/覆盖现有企业邮箱 `SPF`、`DKIM`、`DMARC` 或其他验证 TXT！** 提交 `sitemap.xml` 后，对首批核心页手动做一次 `URL Inspection → Request Indexing` 加速冷启动。 |
 | **第 2 梯队** | **Bing Webmaster Tools + IndexNow + CDN Crawler Hints** | 覆盖 Bing / Edge / Copilot / ChatGPT Search / DuckDuckGo / Yahoo / Yandex 等 | 用同一 Google 会话登录 Bing Webmaster Tools，点 **`Import from Google Search Console`**，1 分钟免 DNS 验证同步全部站点与 Sitemap。根目录部署 32 位 hex 密钥 `<KEY>.txt`，发版即 `POST https://api.indexnow.org/indexnow` 秒推更新（返回 `200`/`202` 即入队；实测 `bingbot` 与 `YandexBot` 常在 **1 分钟内**响应重抓）。若使用支持该功能的 CDN，开启 `Crawler Hints`。 |
-| **第 3 梯队** | **AI 搜索 / GEO（`llms.txt`）** | 越来越多访客在转化前会直接问 ChatGPT / Perplexity / Claude “这家公司或产品靠不靠谱” | ① 确认 CDN/WAF 未开启拦截 AI 爬虫策略（例如 Cloudflare 的 `Block AI Scrapers / AI Labyrinth`）；② `robots.txt` 保持 `Allow: /`（仅拦 `/api/`、过渡页、后台）；③ 根目录部署纯净 Markdown 事实摘要 **`/llms.txt`**（主体、定位、核心产品/服务清单与直达链接、真实边界，**零虚构参数**）。实测已有多种搜索与 AI 爬虫主动探测 `/llms.txt`，应保持 `200 text/plain` 且发版后即时更新。 |
+| **第 3 梯队** | **AI 搜索 / GEO（内容、实体、权限信号与测量）** | 越来越多访客在转化前会直接问 ChatGPT / Perplexity / Claude / AI Mode “这家公司或产品靠不靠谱” | Google 官方 [`ai-optimization-guide`](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) 已将 GEO 归回基础 SEO：**无需为 AI 单独创建文本文件、机械切块（chunking）、专门面向 AI 改写或堆砌特殊 Schema**。优先级改为：① **内容与实体**（非同质化一手数据、带时间限定的事实、站外第三方背书应对 `query fan-out`）；② **爬虫可达与权限信号**（确认未误开 CDN 的 `Block AI Scrapers / AI Labyrinth`、`robots.txt` 保持 `Allow: /` 仅拦 `/api/`·过渡页·后台、按商业模式决定是否加 `Content-Signal`）；③ **测量基线**（Bing AI Performance、GSC 生成式 AI 报告、GA4 AI 引荐分组）；④ **`/llms.txt` 降级为可选、几分钟成本、无害、不当 KPI**（仅少数实验性 Agent 工具生态有探索；若部署则保持 `200 text/plain` 且内容零虚构）。详见下方第 3 节。 |
 | **第 4 梯队** | **视觉搜索、社媒互证与区域引擎** | 长尾被动流量 + 品牌知识图谱锁定 | 按行业认领域名（如家居/电商可用 Pinterest Business DNS TXT 认领激活 Rich Pins）；建好官方社媒（LinkedIn / YouTube / X / Instagram / GitHub 等）后回填 `Organization.sameAs` 重跑预渲染；拓展东欧/韩国/中欧市场时再按需接入 Yandex / Naver / Seznam。 |
 
-### 3. SEO / 爬虫高频注意事项
+### 3. AI 搜索（GEO）细则：内容实体、权限信号、测量与证据边界
+
+1. **核心前提（优先级高于一切协议标记）**：
+   - **非同质化一手内容**：实测参数与适用边界、真实项目/客户案例、原创对比数据，比堆砌关键词或为 AI 专门改写更有效；
+   - **站外实体一致性与第三方背书（应对 `query fan-out`）**：访客提问“这家公司/产品靠不靠谱”时，检索增强系统往往会拆出子查询去核查行业目录、评价、监管/合规记录、媒体提及与社媒。统一品牌名、主体信息、官方社媒 Handle，并用 `Organization.sameAs` 互证；
+   - **事实带时间限定，严禁“伪刷新”**：给易变数字（价格区间、产能、报告状态、行业统计等）注明时间口径（如“截至 `YYYY-MM-DD`”）；**内容无实质变化时不要篡改发布日期或 `<lastmod>` 假装新鲜**。
+2. **`Content-Signal` 按商业模式决策（切忌照抄模板）**：
+   - Cloudflare 等推动的 `Content-Signal`（[contentsignals.org](https://contentsignals.org/)）是在 `robots.txt` 里声明抓取后使用偏好的扩展字段（`search` / `ai-input` / `ai-train`，值 `yes` 或 `no`；**省略某字段表示“未声明偏好”，并非拒绝**）。注意它只是**声明性偏好**，既不是硬防火墙，也不能保证模型一定会把你的官网参数学进底座权重。
+   - **按商业模式选择**（例如 Cloudflare 托管 `robots.txt` 默认写 `search=yes, ai-train=no`，适合强版权出版商，未必适合新品牌）：
+
+   | 商业模式 / 阶段 | 建议 `Content-Signal` 策略 | 说明 |
+   |---|---|---|
+   | **内容出版商 / 强版权知识站** | `search=yes, ai-input=yes, ai-train=no`（或按授权策略把 `ai-input` 也设为 `no`） | 防止原创文章被无偿用于底座训练；可同步关注 `IETF AIPREF` 草案及授权机制演进 |
+   | **新品牌 B2B / SaaS / 工具站**（核心诉求是让 AI 记住品牌、参数与主体，避免与同名品牌混淆） | `search=yes, ai-input=yes, ai-train=yes`，或仅写 `search=yes, ai-input=yes`（**省略 `ai-train`**） | 避免照抄模板里的 `ai-train=no` 反而明确拒绝对公开品牌事实的学习；真正消歧仍靠站外实体一致性 |
+   | **DTC 电商 / 本地与专业服务** | 同上，默认不建议盲加 `ai-train=no`；若存在独家测评/付费专稿，可按路径或单独子域区分 | 重点确保商品/服务页参数准确、价格/评价真实、商家资料与第三方目录一致 |
+
+   - **GSC 报错提示**：Google Search Console 目前可能对 `Content-Signal` 报 `Syntax not understood`（或未知指令提示）。Cloudflare 官方文档确认该提示不影响 Googlebot 抓取、索引或 SEO；若介意后台告警，可关闭托管 `robots.txt` 自动注入。
+   - **区分 Google 两种控制**：Search Console 已提供面向全球的**生成式 AI 展示开关**（控制 AI Overviews / AI Mode / Discover 生成式功能展示，不影响传统蓝链排名），与 `robots.txt` 里的 **`Google-Extended`**（控制是否用于基础模型训练）相互独立。
+3. **测量层基线（早配好留基线，但预期放平）**：
+   - **Bing Webmaster Tools → AI Performance**：直接查看 Copilot 与 Bing AI 摘要中的 Citations、Grounding Queries、Intents、Topics、Citation Share 与时间对比（Compare）；
+   - **Google Search Console**：查看含 AI 功能在内的网页表现及生成式 AI 报告/展示控制；
+   - **GA4 单列 AI 引荐分组**：将 `chatgpt.com`、`perplexity.ai`、`copilot.microsoft.com` / `copilot` 等引荐来源单独归栏监测；
+   - **服务器日志核验**：按官方 IP 段/rDNS 及新兴密码学签名 **`Web Bot Auth`（RFC 9421）** 区分真假 `OAI-SearchBot`、`PerplexityBot`、`ClaudeBot` 等爬虫（详见 [M6 · 真假爬虫识别](./03-security-ops-and-release.md#四真假爬虫与合规扫描器识别原则)）。
+   - **预期管理**：新站早期 AI 引荐体量通常很小，先留好基线即可；现阶段把站内基础索引、静态直出与真实内容缺口清干净，通常比追逐 AI 曝光指标见效更快。
+4. **证据强度边界（别把 GEO 当端到端保证）**：
+   - 学术批判性综述 **`arXiv:2607.14035`**（评审 2023–2026 年 45 项研究）指出：优化/改写对**已被检索内容的引用与吸收**证据较强，对**自然可发现性**证据中等，对**流量与商业转化**缺乏稳定的跨平台因果保证。
+   - 商业监测平台偶有披露“AI 回答中直接引用品牌官网的比例极低”等数字，因抽样与词类结构通常未完全透明，仅可作为“不要只押注自家官网、须重视第三方背书”的方向提醒，**不应作为硬基准写进 KPI**。
+
+### 4. SEO / 爬虫高频注意事项
 
 - **识别 GSC Sitemap「无法抓取」假报错**：提交后若瞬间变红且「上次读取时间」为空，先查源站日志是否有真实 `Googlebot` 对 `/sitemap.xml` 的 `200` 记录；若有，多为 GSC 异步队列前端显示延迟，稍后刷新或重提即可变绿。
 - **AI 爬虫的冷启动节奏**：像 `OAI-SearchBot` 这类爬虫通常会先多次拉取 `robots.txt`，隔数日甚至更久才开始批量抓取正文页；只看到 `robots.txt` 记录并不代表被屏蔽。

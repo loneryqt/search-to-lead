@@ -17,7 +17,7 @@
 
 | 托管形态 | 必须重点管好的项 | 可以交由平台代管（不必自己折腾）的项 |
 |---|---|---|
-| **轨道 A · Serverless / 边缘托管平台**（Cloudflare Pages/Workers、Vercel、Netlify 等） | ① 边缘 WAF（拦截敏感路径扫描、放行真搜索/AI 爬虫与合规扫描器）；② 边缘缓存排除规则（不缓存 API/动态地理分流 HTML/`robots.txt`/`sitemap.xml`/`llms.txt`）；③ 环境变量与密钥仅存平台加密 Secrets、绝不暴露到前端包；④ 表单/Webhook 接口防刷、幂等与外部持久化权限 | 操作系统内核更新、SSH 端口、iptables/ufw 防火墙、源站直连防绕过、本地 `logrotate` 与 Swap 调优 |
+| **轨道 A · Serverless / 边缘托管平台**（Cloudflare Pages/Workers、Vercel、Netlify 等） | ① 边缘 WAF（拦截敏感路径扫描、放行真搜索/AI 爬虫与合规扫描器）；② 边缘缓存排除规则（不缓存 API/动态地理分流 HTML/`robots.txt`/`sitemap.xml`/可选 `llms.txt`）；③ 环境变量与密钥仅存平台加密 Secrets、绝不暴露到前端包；④ 表单/Webhook 接口防刷、幂等与外部持久化权限 | 操作系统内核更新、SSH 端口、iptables/ufw 防火墙、源站直连防绕过、本地 `logrotate` 与 Swap 调优 |
 | **轨道 B · 全托管 SaaS 建站平台**（Shopify、Webflow、Wix 等） | ① 账号 2FA、最小权限协作者与第三方插件审计；② 隐私政策与后台原生 Consent / 地区合规设置同步；③ 表单/结账防机器人与发信域名 DNS 四件套 | 底层服务器、反代、源站防绕过及通常不可自定义的底层 WAF / 动态 HTML `Vary` 头（若需精细地理分流或自定义根目录文件，须先核实平台能力边界） |
 | **轨道 C · 自建低配 VPS + 反代（Nginx/Caddy）+ CDN** | 下面完整 **四层纵深防护**、反代/缓存坑、日志轮转与发包/独立验包铁律 | 无（以下每条都是生产级实战避坑） |
 
@@ -41,7 +41,8 @@
   - **OpenAI**：官方公布的 JSON IP 段（`openai.com/searchbot.json`、`gptbot.json`、`chatgpt-user.json`）；
   - **Bing**：官方 `bing.com/toolbox/bingbot.json` 或 rDNS `*.search.msn.com`；
   - **Google**：rDNS `*.googlebot.com` + 正向解析反查（FCrDNS）；
-  - **CDN 边缘字段**：如 Cloudflare 的 `cf.client.bot`。
+  - **CDN 边缘字段**：如 Cloudflare 的 `cf.client.bot`；
+  - **`Web Bot Auth`（IETF 草案 / RFC 9421 HTTP Message Signatures）**：自动化/Agent 请求正从 UA/IP 列表转向非对称密码学签名（例如 OpenAI 的云端浏览/Agent 流量已采用，Cloudflare / Akamai / AWS / Vercel 等边缘已支持验证）。注意它只解决**身份验证**，放行或限流策略仍由站点自行决定。
 - **严禁误封合规与可用性扫描器**：若启用了云端 CMP 扫描器（如 `Cookiebot/1.0`，常来自欧洲节点）或合规巡检探针，WAF 与防火墙**必须放行**（否则后台在线检测会报错失效），仅在日志分析与统计看板中单独归栏、不与真人流量混算。
 
 ---
@@ -54,7 +55,7 @@
      - 动态 HTML 响应必须返回 **`Vary: Accept-Encoding, <Country-Header>`**，且 **`ETag` 必须包含地区分桶标识**（防止同一浏览器/代理切换出口地区后命中旧地区 `304`）；
      - 返回 `304 Not Modified` 时按 HTTP 规范省略 `Content-Length`；
      - 不参与改写的纯过渡/静态页不附加无关 `Vary` 头。
-2. **CDN 静态缓存排除清单**：对图片/CSS/JS/字体开启长缓存与防缓存欺骗保护（如 Cloudflare 的 Cache Deception Armor），但**必须显式排除**：`/api/*`、`/healthz`、`robots.txt`、`sitemap.xml`、`llms.txt`、动态地理分流 HTML 以及管理子域；发版更新带版本号的静态资源后按需执行 Purge Cache。
+2. **CDN 静态缓存排除清单**：对图片/CSS/JS/字体开启长缓存与防缓存欺骗保护（如 Cloudflare 的 Cache Deception Armor），但**必须显式排除**：`/api/*`、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt`、动态地理分流 HTML 以及管理子域；发版更新带版本号的静态资源后按需执行 Purge Cache。
 3. **反代 WebSocket 型管理面板的大坑**：以 Nginx 为例，**严禁写死 `proxy_set_header Connection "upgrade";`**（常见于 `gevent` / `Socket.IO` 等异步 WebSocket 服务，会导致普通带 Body `POST` 登录请求无限挂死、超时报 `499`）；必须改用 `map $http_upgrade $connection_upgrade`（非 WebSocket 请求自动发 `close`）。另外部分面板会对裸 `curl` 非浏览器 UA 返回假 `404`，排查时带正常浏览器 UA。
 4. **安全响应头去重**：当应用与反代同时输出 `X-Content-Type-Options: nosniff` 时，在反代层去重（如 Nginx 加 `proxy_hide_header X-Content-Type-Options;`）避免客户端收到重复响应头；应用与反代之间配置 `keepalive` 连接池，关闭磁盘 `proxy_cache` 避免双层脏缓存。
 5. **小内存 VPS 构建红线**：1C / 1G 左右低配主机严禁原地跑重型 `npm install && npm run build`（极易 OOM 拖死线上服务），坚持**本地或 CI 构建、只传成品包**，停用无用闲置组件释放内存。

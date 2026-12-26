@@ -76,7 +76,7 @@ AI 很好，但再强的 AI，也必须建立在**真实的业务场景和真实
 |---|---|---|
 | [`DIRECTION.md`](./DIRECTION.md) | **主线总览（必读入口）** | 了解整体设计哲学、AI 启动方法、5 类业务裁剪建议与 M1–M7 主线决策 |
 | [`docs/01-site-trust-and-inquiry.md`](./docs/01-site-trust-and-inquiry.md) | **M1–M3 实操与避坑** | 静态直出/水合/响应式、信任与多角色买家盲审、不丢单表单/防回执滥用与邮件四件套 |
-| [`docs/02-seo-geo-and-analytics.md`](./docs/02-seo-geo-and-analytics.md) | **M4–M5 实操与避坑** | 按商业模式选 Schema、4 梯队搜索与 GEO（`llms.txt`）、免费 CMP 与欧美地理分流、GA4/GTM 防污染与 API 自动化 |
+| [`docs/02-seo-geo-and-analytics.md`](./docs/02-seo-geo-and-analytics.md) | **M4–M5 实操与避坑** | 按商业模式选 Schema、4 梯队搜索与 GEO（一手内容/实体印证/`Content-Signal`/测量基线；`llms.txt` 可选）、免费 CMP 与欧美地理分流、GA4/GTM 防污染与 API 自动化 |
 | [`docs/03-security-ops-and-release.md`](./docs/03-security-ops-and-release.md) | **M6 实操与避坑** | 托管平台 vs 自建 VPS 安全基线、四层防护、真假爬虫与合规扫描器、地理分流缓存防串、跨平台发包与独立验包 |
 | [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | **M7 本地归因工作台** | Local-First 架构、`gcloud` 能力边界与三档授权、代理/免信用卡/`doctor` 自检、①–⑨ 功能模块与三层数据洁净开关 |
 | [`docs/05-pitfalls-and-checklists.md`](./docs/05-pitfalls-and-checklists.md) | **踩坑速查与验收总表** | 按症状反查高频大坑、M1–M7 完整验收清单、人机协作红线、开源/发布前脱敏防泄露自检 |
@@ -90,7 +90,7 @@ AI 很好，但再强的 AI，也必须建立在**真实的业务场景和真实
 | **M1 · 建站底座与网页直出** | 别让搜索引擎和 AI 打开网页看到空白；手机、平板、短屏笔记本都不乱版；发包前验证静态内容不过期 | [01-site-trust-and-inquiry.md](./docs/01-site-trust-and-inquiry.md#m1--站点架构静态直出与前端工程基线) |
 | **M2 · 让访客敢信你 + 合规检查** | 为什么页面好看却没人下单/询盘？公开真实联系与主体证据、防假图与渠道冲突、用 AI 扮演多类挑剔访客做盲审 | [01-site-trust-and-inquiry.md](./docs/01-site-trust-and-inquiry.md#m2--信任构建合规披露与多角色对抗盲审) |
 | **M3 · 表单/转化不丢单 + 邮件送达** | 先存数据再发邮件，发信服务挂了也不丢单；防 CSV 公式注入与自动回执被利用发垃圾邮件；配齐 DNS 邮件四件套 | [01-site-trust-and-inquiry.md](./docs/01-site-trust-and-inquiry.md#m3--表单转化闭环防滥用与邮件送达) |
-| **M4 · 让 Google、Bing 和 AI 搜到你** | 按商业模式正确写 JSON-LD（无公开标价别乱套电商 Schema）；一键接 Bing/IndexNow；写 `llms.txt` 让 AI 准确认识你 | [02-seo-geo-and-analytics.md](./docs/02-seo-geo-and-analytics.md#m4--技术-seoschemaorggeoai-搜索与多平台接入) |
+| **M4 · 让 Google、Bing 和 AI 搜到你** | 按商业模式正确写 JSON-LD（无公开标价别乱套电商 Schema）；一键接 Bing/IndexNow 与 AI 测量基线；以一手内容、站外实体印证与按业务配置的 `Content-Signal` 应对 AI 搜索（`/llms.txt` 降级为可选） | [02-seo-geo-and-analytics.md](./docs/02-seo-geo-and-analytics.md#m4--技术-seoschemaorggeoai-搜索与多平台接入) |
 | **M5 · 合规统计、地理分流与防污染** | 欧盟免弹窗/免费同意横幅与认证边界；按地区分流兼顾欧美合规与归因；挡住测试脚本和 GTM 误采 PII 污染数据 | [02-seo-geo-and-analytics.md](./docs/02-seo-geo-and-analytics.md#m5--零-pii-埋点隐私合规分流与防污染) |
 | **M6 · 安全防护、轻量运维与稳定发包** | 区分托管平台与自建 VPS 各自关注点；挡扫描器和假爬虫但不误杀真爬虫/合规探针；防地理分流串缓存与跨平台打包坑 | [03-security-ops-and-release.md](./docs/03-security-ops-and-release.md) |
 | **M7 · 看懂“哪来的客户”本地看板** | 用 Google 官方免费 API（免绑外币信用卡）把搜索词数据与真实转化合表，数据只存你本机；自带三层洁净过滤与 `doctor` 自检 | [04-search-to-lead-workbench.md](./docs/04-search-to-lead-workbench.md) |
