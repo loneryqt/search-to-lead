@@ -49,9 +49,9 @@
    - **区分 Google 两种控制**：Search Console 已提供面向全球的**生成式 AI 展示开关**（控制 AI Overviews / AI Mode / Discover 生成式功能展示，不影响传统蓝链排名），与 `robots.txt` 里的 **`Google-Extended`**（控制是否用于基础模型训练）相互独立。
 3. **测量层基线（早配好留基线，但预期放平）**：
    - **Bing Webmaster Tools → AI Performance**：直接查看 Copilot 与 Bing AI 摘要中的 Citations、Grounding Queries、Intents、Topics、Citation Share 与时间对比（Compare）；
-   - **Google Search Console**：查看含 AI 功能在内的网页表现及生成式 AI 报告/展示控制；
-   - **GA4 单列 AI 引荐分组**：将 `chatgpt.com`、`perplexity.ai`、`copilot.microsoft.com` / `copilot` 等引荐来源单独归栏监测；
-   - **服务器日志核验**：按官方 IP 段/rDNS 及新兴密码学签名 **`Web Bot Auth`（RFC 9421）** 区分真假 `OAI-SearchBot`、`PerplexityBot`、`ClaudeBot` 等爬虫（详见 [M6 · 真假爬虫识别](./03-security-ops-and-release.md#四真假爬虫与合规扫描器识别原则)）。
+   - **Google Search Console**：查看含 AI 功能在内的网页表现及生成式 AI 报告/展示控制（另须留意 **2026 年 10–11 月 GSC 桌面端机器人“幽灵点击”异动**：深层排名页偶发高 CTR 假点击，排查 CRO 须交叉核对 GA4 自然着陆与源站清洗日志）；
+   - **GA4 AI 引荐双口径分组**：并行监测 **GA4 2026 年 5 月原生 `AI Assistant` 默认渠道组**与自定义 `sessionSource` 正则（`chatgpt|openai|anthropic|claude|perplexity|copilot|deepseek|gemini`），避免无 `utm_medium` 外链误落 `Unassigned`；如已关联 GSC 并在 Library 发布 Search Console 集合，可另栏对照 **Generative AI pages report（BETA，2026-12）**（注：属 GSC 诊断口径，不可与原生 GA4 会话直接交叉制表）；
+   - **服务器日志核验**：按官方最新 IP JSON（Google 已迁至 **`common-crawlers.json`**、Anthropic `claude.com/crawling/bots.json`、Perplexity `perplexity.ai/*.json`）/ rDNS 及辅助信号 **`Web Bot Auth`（RFC 9421）** 区分真假 `OAI-SearchBot`、`PerplexityBot`、`ClaudeBot` 等爬虫（详见 [M6 · 真假爬虫识别](./03-security-ops-and-release.md#四真假爬虫与合规扫描器识别原则)）。
    - **预期管理**：新站早期 AI 引荐体量通常很小，先留好基线即可；现阶段把站内基础索引、静态直出与真实内容缺口清干净，通常比追逐 AI 曝光指标见效更快。
 4. **证据强度边界（别把 GEO 当端到端保证）**：
    - 学术批判性综述 **`arXiv:2607.14035`**（评审 2023–2026 年 45 项研究）指出：优化/改写对**已被检索内容的引用与吸收**证据较强，对**自然可发现性**证据中等，对**流量与商业转化**缺乏稳定的跨平台因果保证。
@@ -137,10 +137,12 @@
 1. **第 1 层 · GTM 容器两个隐蔽坑**：
    - **保存 ≠ 发布**：GA4 后台「配置代码设置」常跳转至自动生成的 `GTM-*` 容器；修改规则后点「保存」只是写进草稿，**必须点「提交 → 发布」**才在线上生效；
    - **关闭默认开启的自动采集用户数据**：部分新容器会默认勾选「允许包括用户提供的数据 → 自动检测用户提供的数据」（自动抓取网页上的邮箱/电话/地址）。未做合规授权前**必须关闭并发布**（不要指望靠 CSS 排除选择器硬开，网站页脚/正文/表格里的自身业务联系方式仍会被误抓）。未来若需开启增强型转化，应保持自动检测关闭，仅在转化成功返回 `2xx` 且已获广告同意时手动传单一规范字段 `user_data`。
-2. **第 2 层 · GA4 网页端三项过滤器（Admin API 暂不开放，须网页端手动启用）**：
+2. **第 2 层 · GA4 网页端过滤器与冷启动去阈值（Admin API 暂不开放，须网页端手动启用）**：
    - `Internal Traffic`（定义固定办公/测试出口 IP 为 `traffic_type = internal` → 排除 / 设为「有效」）；
    - `Developer Traffic`（排除 / 设为「有效」）；
-   - `Exclude Localhost`（网站主机名流量 → `包含 127.0.0.1` **或** `包含 localhost` → 排除 / 设为「有效」；**注意**：「包含」是纯子串匹配，**不是正则**，切忌填 `^(127\.0\.0\.1|localhost)$`！）。
+   - **优先启用 2026-09 新版 `Hostname Include` 白名单过滤器**仅放行正式主域（**切勿**把 `chatgpt.com` 等外部引荐域名填进 Hostname！若沿用旧版 `Exclude Localhost`，「包含」是纯子串匹配而非正则，切忌填 `^(127\.0\.0\.1|localhost)$`）；
+   - **冷启动报告身份设 `Device-based`**：开启 Google Signals 且维持混合/观测模式时，低流量新站易触发 GA4 数据阈值隐藏明细行。
+   - **低流量与跨会话损耗补强提示**：GA4 Consent Mode v2 行为建模须连续 7 天每日 ≥1,000 `denied` 且 28 天内 ≥7 天每日 ≥1,000 `granted`（新站恢复率为 0%），且 Safari ITP 对 JS 写入 Cookie 限 **7 天**；核心表单建议在同源同 IP 服务端补轻量 **`HttpOnly; SameSite=Lax` Cookie + 表单隐藏字段**保存首次/末次着陆页与 UTM。
 3. **第 3 层 · 自动化验收脚本铁律（防 Playwright / Puppeteer / CDP 污染生产）**：
    - 所有无头浏览器回归测试脚本**必须拦截** `*googletagmanager.com*`、`*google-analytics.com*`、`*doubleclick.net*`（Playwright 用 `page.route` `abort`；CDP 用 `Network.setBlockedURLs`）；
    - 验证埋点参数是否准确时，改为**读取并断言 `window.dataLayer`**，严禁向生产 `G-XXXX` 发出测试请求；
@@ -160,6 +162,7 @@
    - 同一 Google Cloud 项目内须同时启用 **Google Analytics Admin API** 与 **Google Analytics Data API**（接 `M7` 再开 **Search Console API**）。
 3. **按 `measurementId` 反查目标资源，防跨站误写**：先拉 `accountSummaries`，再遍历各 `property` 的 `dataStreams` 精确匹配 `G-XXXX`，防止账号下同名空壳测试资源导致写错。
 4. **环回回调健壮性**：先确认本地监听成功（遇 `EADDRINUSE` 自动切空闲端口 `0`）再打印授权 URL；遇到浏览器旧标签重放导致过期 `state` 只返回 `400` 提示而**不退出监听进程**；Refresh Token 仅存未入仓本地 `.env*.local`。
+5. **配额与接口稳定性提示**：调用 GA4 Data API 建议传 `returnPropertyQuota: true` 监控单 GCP 项目**每个媒体资源（per property）**约 **14,000 Core Tokens/小时**上限（接 AI 对话查数尤须本地缓存）；`runFunnelReport` 目前仍属 **`v1alpha`**（可能存在破坏性变更），自建漏斗优先基于稳定 `v1beta` `runReport` 事件聚合。
 
 ---
 

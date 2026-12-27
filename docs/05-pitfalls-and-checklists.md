@@ -33,6 +33,10 @@
 | 本地工作台每周都要重新登 Google，或 Windows 远程拉日志报 `ENAMETOOLONG` | GCP OAuth 同意屏幕停在 `Testing`（7 天失效）；把长脚本 Base64 塞进 Windows `ssh` 命令行参数 | OAuth 切 `Production` 并重新授权一次（未验证自用限 100 用户）或用服务账号；远端脚本改经 `ssh ... -- <host>` 的 `stdin` 管道直传 | `M7` |
 | 看板恶意率被大幅稀释、跨天去重乱跳、去自测窗口反向泄露或零追踪站显示 `NaN` | 静态缓存直出混入分母、边缘与源站 404 双计、短窗覆盖长窗、空数组错误回退或漏判可选数据源 | 仅对日期交集做非静态净合表；盐哈希实算并校验双端日期；按任意行判断回退；零追踪站显式兜底 | `M7` |
 | 累计折线图在平台期“先升后降”穿破 0 轴，或 Windows 标签栏出现 1px 假滚动条 | 普通 Catmull-Rom 样条过冲；`overflow-x: auto` 隐式激活 `overflow-y: auto` 叠加 `bottom: -1px` | 改用 Fritsch-Carlson `monotoneX` 单调样条；标签栏底线改 `bottom: 0` 并显式 `overflow-y: hidden` | `M7` |
+| GSC 深层排名突爆高点击却零转化，或模块 ④ 宽表里 `/contact` 独占全部转化 | 2026 年末 GSC 桌面端机器“幽灵点击”污染；宽表误用 GA4 `pagePath` 且漏滤 Google 自然渠道 | GSC 加 4 信号机器点击预警；硬锁 `page` `LEFT JOIN` `landingPage`（`Organic Search / google`）且 `n < 100` 门控 | `M4` / `M7` |
+| Cloudflare 拦 AI Training 后 `Googlebot` 报 `403`，或按旧 `googlebot.json` 漏认真爬虫 | 硬 `Block` Training 误伤多用途爬虫；2026-03 起官方清单迁至 `common-crawlers.json` | 改选 **`Disallow AI Training`**；切换 `/crawling/ipranges/common-crawlers.json` 并补 Anthropic/Perplexity `.ai` JSON | `M6` / `M7` |
+| 调 Cloudflare Free GraphQL 报无权限，或长窗 RUM 返回 10 的倍数 | `firewallEventsAdaptiveGroups` 仅限 Pro+；跨长窗查 RUM 触发 10x ABR 采样 | 改用 `firewallEventsAdaptive` 本地聚合；RUM 切 ≤4–7 天短窗核查 `avg { sampleInterval } = 1` | `M7` |
+| 冷启动 GA4 报表大片空白，或拉取 EU 裸日志回境外踩 GDPR 红线 | Google Signals 低流量数据阈值；动态 IP 属个人数据跨境转移 | 冷启动设 `Device-based`；盐哈希、离线 ASN 与 6 级聚合 100% 在远端 VPS 内存完成 | `M5` / `M7` |
 
 ---
 
@@ -60,26 +64,26 @@
 - [ ] 所有 JSON-LD 可无错解析，Schema 类型与商业模式匹配（无公开标价目录未误用 `Product`），`FAQPage` 与可见正文逐条对应；
 - [ ] `sitemap.xml` 仅含规范可索引页，排除 `noindex` 与过渡页，MIME 与 `<lastmod>` 正常；
 - [ ] `robots.txt`、`sitemap.xml` 及 `<indexnow-key>.txt` 公网可直读 `200`（如部署可选的 `/llms.txt`，仅作无害辅助、不当 KPI）；若配置 `Content-Signal`，策略已按商业模式选取（新品牌勿盲写 `ai-train=no`），关键数字已加时间限定且未篡改日期/`<lastmod>` 刷新鲜度；
-- [ ] 已按需接入 Bing AI Performance、GSC 生成式 AI 报告/展示开关（已区分 `Google-Extended`）与 GA4 AI 引荐分组，站外实体与 `Organization.sameAs` 保持一致；
+- [ ] 已按需接入 Bing AI Performance、GSC 生成式 AI 报告/展示开关（已区分 `Google-Extended`）与 GA4 原生 `AI Assistant` + 自定义正则双口径（若发布 `Generative AI pages report`，已注明其不与原生 GA4 会话交叉制表），站外实体与 `Organization.sameAs` 保持一致；
 - [ ] 新增验证 DNS `TXT` 前后既有企业邮箱记录完整无损；**各平台账号授权、认领与广告关联由人完成**。
 
 ### M5 · 隐私统计与防污染
 - [ ] `gtag('consent', 'default', ...)` 在源码与运行顺序上严格先于 `gtag.js`；若启用横幅，验证事前拦截、选项视觉对等、分类开关清晰、页脚常驻撤回入口（如涉及 EEA/UK/CH 广告联盟变现，已用集成 IAB TCF 的 Google 认证 CMP）；
 - [ ] 若启用地理分流：实测 EU/未知国家返回横幅与默认拒绝、非欧免弹且遇 `GPC` 自动拒绝广告、`Your Privacy Choices` 偏好弹窗可用；
 - [ ] 全量事件审计零 PII 泄露；主转化设 `ONCE_PER_SESSION`，社媒与非目标分流未标 Key Event；
-- [ ] GTM 已关闭默认自动采集用户数据并已「发布」；GA4 三项数据过滤器启用；自动化测试脚本已拦截统计域名改断言 `window.dataLayer`；API Token 文件已在 `.gitignore` 排除。
+- [ ] GTM 已关闭默认自动采集用户数据并已「发布」；GA4 已启用 2026-09 `Hostname Include` 白名单与冷启动 `Device-based` 报告身份（及内部/开发者过滤）；自动化测试脚本已拦截统计域名改断言 `window.dataLayer`；核心表单已评估同源 `HttpOnly` 首次/末次着陆页归因桥；API Token 文件已在 `.gitignore` 排除。
 
 ### M6 · 安全、缓存与发包（按托管轨道分项核对）
-- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；若需拦截商业 SEO 侦察爬虫，自定义规则未误加 `not cf.client.bot`，且已为自用批量审计配置带标准浏览器前缀的专属 `Self-QA` 放行通道；
+- [ ] **通用**：最终待发产物已独立校验（不边测边修），历史版本/回滚快照留存；`//xmlrpc.php`、`/.env` 等探测返回 `403`/`404` 而非首页 `200`；API、`/healthz`、`robots.txt`、`sitemap.xml`、（若部署）`llms.txt` 与地理分流 HTML 未被错误共享缓存；地理分流 HTML 带 `Vary` 国家头与分区 `ETag`；安全头无重复；Cloudflare AI Crawl Control 选用 `Disallow AI Training`（未误拦 `Googlebot`）；商业 SEO 规则未误加 `not cf.client.bot`，`Self-QA` 通道已放行，爬虫清单已迁至 `common-crawlers.json`；
 - [ ] **轨道 A（Serverless / 边缘托管）**：密钥仅存平台加密 Secrets 且未打入前端构建产物，边缘 WAF 放行真爬虫与合规扫描器，缓存排除规则生效；
 - [ ] **轨道 B（全托管 SaaS）**：后台账号 2FA 与最小权限协作者已收口，第三方插件已精简审计，隐私/地区设置与隐私条款一致；
 - [ ] **轨道 C（自建 VPS + 反代）**：直连源站 IP 被拒（`geo $realip_remote_addr`）；自建发包路径全为 POSIX `/` 且 SHA-256 一致、不含 `.env*` 与持久化数据、解压后时间戳与 UTC 对齐；日志轮转已干跑验证；**防火墙/SSH 改端口前须确认备选连接畅通并经人确认**。
 
-### M7 · Search-to-Lead 归因工作台（完整独立验收表亦见 [`search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench)）
-- [ ] `doctor` 自检通过：3 个 API 连通性、代理/`127.0.0.1` 绕过、Scope 完整度与媒体资源精确匹配全绿；OAuth 已切 `Production` 或使用服务账号（无 7 天过期隐患）；
-- [ ] 本地回环服务已加固：校验回环 `Host` / `Origin` + CSRF 头 + 严格 `CSP` + `no-store`、`state` 纯内存且先于 `?error=` 校验、`.env` 原子写回、远端脚本走 `stdin` + `--` 防注入；
-- [ ] 拉数层默认启用生产主域、正式起始日与非内部流量三层洁净过滤；跨层不双计且静态缓存不稀释恶意率；多站独立起算与分区快照、零追踪站无 `NaN`；
-- [ ] 业务事件映射与站点配置全部外置，本地 SQLite 增量落盘无敏感客户隐私入库；折线图零过冲、同屏口径一致、切换站点/时间窗无竞态覆写。
+### M7 · Search-to-Lead 归因工作台（完整契约与独立验收表亦见 [`search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench)）
+- [ ] `doctor` 自检通过：3 个 API 连通性、代理/`127.0.0.1` 绕过、Scope 完整度、GA4 `returnPropertyQuota`（防 14,000/h 超限）与媒体资源精确匹配全绿；优先 B 档服务账号或 OAuth 切 `Production`；Cloudflare Free 未误调 Pro+ `firewallEventsAdaptiveGroups`，RUM 短窗核查 `sampleInterval = 1`；
+- [ ] 本地回环服务已加固：校验回环 `Host` / `Origin` + CSRF 头 + 严格 `CSP` + `no-store`、`state` 纯内存且先于 `?error=` 校验、`.env` 原子写回；远端脚本走 `stdin` + `--` 防注入且盐哈希/离线 ASN/聚合 100% 在 VPS 内存完成；
+- [ ] 拉数层默认启用三层洁净过滤；按 `schema/sqlite-v1.sql` 分时区建表并每日回溯 4 天幂等 `UPSERT`；模块 ④ 锁定 **`landingPage` + Google Organic** 与 `n < 100` Wilson 95% 区间门控；通过 8 组防失真断言（含 **GSC 4 信号机器点击预警**、跨层不双计、静态缓存不稀释）；
+- [ ] 业务事件映射与站点配置全部外置，零敏感客户隐私入库；折线图零过冲（冷启动优先复用成熟轻量库）、同屏口径一致、切换站点/时间窗无竞态覆写。
 
 ---
 

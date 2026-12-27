@@ -123,7 +123,7 @@ flowchart LR
 - **主线动作**：
   1. 一站点一独立媒体资源，优先原生衡量 ID；所有自定义事件严守 **零 PII 红线**，主转化（`ONCE_PER_SESSION`）与辅助社媒/非目标行为严格分离；
   2. 按业务角色与目标市场选配隐私方案：**免弹窗无 Cookie 模式** / **开源免费横幅** / **认证 CMP**；若兼顾欧盟严格同意与北美广告再营销，在服务端/边缘按 CDN 国家头做**欧美地理分流 + 浏览器 `GPC` 自动拒绝广告 + 页脚偏好弹窗**；
-  3. 建齐 **四层防污染防线**：关闭 GTM 默认自动采集用户数据并「提交发布」、配齐 GA4 网页端三项过滤器、**自动化测试脚本一律拦截统计域名改断言 `window.dataLayer`**、为站长准备专用免统计浏览器；
+  3. 建齐 **四层防污染防线**：关闭 GTM 默认自动采集用户数据并「提交发布」、GA4 启用 **2026-09 `Hostname Include` 白名单与冷启动 `Device-based` 报告身份**、**自动化测试脚本一律拦截统计域名改断言 `window.dataLayer`**、为站长准备专用免统计浏览器（低流量新站难触达 Consent Mode 建模门槛且受 Safari ITP 7 天限制，核心表单建议补同源 `HttpOnly` Cookie 归因桥）；
   4. 按需通过 Desktop OAuth + Admin/Data API 双 Scope（`analytics.edit` + `analytics.readonly`）自动同步事件与拉取实时/标准报表。
 - **致命红线**：`gtag('consent', 'default', ...)` 必须同步先于 `gtag.js` 执行；任何埋点事件严禁携带姓名、邮箱、电话、地址或正文；自动化验收脚本严禁向生产统计发包。
 - **详看细则**：[`docs/02-seo-geo-and-analytics.md#m5`](./docs/02-seo-geo-and-analytics.md#m5--零-pii-埋点隐私合规分流与防污染)
@@ -133,7 +133,7 @@ flowchart LR
 - **主线动作**：
   1. 落实**预览期双重 `noindex` → 上线日双端同步解除**的双闸门；
   2. 按托管形态分轨加固：**Serverless / 边缘托管** 管 WAF、缓存排除与平台 Secrets；**全托管 SaaS** 管账号 2FA、插件审计与隐私合规；**自建 VPS + 反代** 落实四层纵深防护（边缘 WAF 豁免管理子域 + 管理面 Zero Trust + 源站 `geo $realip_remote_addr` 防绕过 + 系统/日志轮转与前导多斜杠折叠）；
-  3. 用官方 IP 段、rDNS 或 CDN 边缘校验字段（如 Cloudflare `cf.client.bot`）区分真假爬虫，且**不封禁合规扫描器**；启用按国家分流 HTML 时必配 **`Vary` 国家头 + 分区 `ETag`** 防串缓存；
+  3. 用最新官方 IP JSON（Google 已迁至 **`common-crawlers.json`**、Anthropic/Perplexity `.ai`）、rDNS 或 CDN 边缘校验字段区分真假爬虫（`Web Bot Auth` 仅作辅助信号），**不封禁合规扫描器**，Cloudflare AI Crawl Control 选用 **`Disallow AI Training`** 勿误拦 `Googlebot`；启用按国家分流 HTML 时必配 **`Vary` 国家头 + 分区 `ETag`** 防串缓存；
   4. 上线前对**实际待发产物包**做独立验收，永不覆盖线上持久化目录（自建打包由 Windows 发往 Linux 时强制 POSIX `/` 路径 + SHA-256 校验 + UTC 时间戳对齐）。
 - **致命红线**：严禁仅凭 UA 封禁真爬虫；严禁在地理分流动态 HTML 上开启无 `Vary` 的边缘共享缓存；严禁自建发包时覆盖持久化目录或使用 Windows `Compress-Archive` 向 Linux 发包。
 - **详看细则**：[`docs/03-security-ops-and-release.md`](./docs/03-security-ops-and-release.md)
@@ -142,10 +142,10 @@ flowchart LR
 - **核心目标**：低成本、全本地（Local-First）合并 GSC 搜索词与 GA4/后端真实转化数据，回答“哪组词、哪张页真带来了有效客户，访客卡在哪一步”。
 - **独立专版仓库**：如果你已经拥有运行中的独立站，只想聚焦“本地归因与流量巡检工作台”而跳过 `M1–M6` 建站流程，可直接前往独立拆分的 [**search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)。
 - **主线动作**：
-  1. 采用 **全本地轻量全栈 + SQLite 增量历史库**（突破 GSC 16 个月保存期与日配额），将核心层（GSC + GA4 + 可配置事件映射）与可选插件层（后端脱敏对账、源站爬虫日志、Bing/CDN）解耦，并支持多站隔离与零追踪站点兼容；
-  2. 放弃脆弱的无头浏览器点网页配置方案，按技术水平从 **三档授权（A 一键过审 OAuth / B `gcloud` 静默服务账号 / C `gcloud` + Desktop JSON + AI 伴飞）** 中任选其一，并明确 Google 官方分析 API **免费且无需外币信用卡**（OAuth 自用切 `Production` 避免 7 天过期）；
-  3. 配套开机 **`doctor` 自检器**（检测代理/TUN、`127.0.0.1` 回调绕过、API 启用与资源精确匹配）、**本地回环安全加固**与 **9 大模块**（①–④ 核心基石 + ⑤–⑨ 漏斗/后端对账/机会词雷达/三层洁净默认开关/AI 参谋周报），严守防失真统计口径与可视化零过冲基线。
-- **致命红线**：绝不把用户凭据或全站数据上传到第三方中心库；工作台拉数层默认开启生产主域、上线起始日与非内部流量三层洁净过滤；禁止静态缓存稀释恶意率、边缘与源站 404 双计及忽略本地回环 Host/Origin/CSRF 防护。
+  1. 采用 **全本地轻量全栈 + SQLite 增量历史库**（随独立专版仓提供栈无关 `schema/sqlite-v1.sql` 与 `tests/golden-fixtures.json` 契约），将核心层（GSC + GA4 + 可配置事件映射）与可选插件层（第一方同源 `HttpOnly` 脱敏线索归因桥、VPS 内存清洗日志、Bing/CDN）解耦，并支持多站隔离与零追踪站点兼容；
+  2. 放弃脆弱的无头浏览器点网页配置方案，在 **三档授权** 中首选 **B 档服务账号**（避免 OAuth 7 天过期与 Token 上限）；配套开机 **`doctor` 自检**（含 GA4 `returnPropertyQuota` 14,000/h 余量与 Cloudflare Free GraphQL 边界）及 **本地回环安全加固**；
+  3. 遵循冷启动友好的 **Phase 0–3** 路线与 **8 条防失真口径**（锁定 `landingPage` + Google Organic 关联、`n < 100` Wilson 95% 区间门控、**GSC 4 信号机器点击预警**、4 天滚动回补 `data_state`、跨层不双计与静态缓存不稀释）。
+- **致命红线**：绝不上传凭据或客户 PII；严禁误用 GA4 `pagePath` 代替 `landingPage` 或漏查 GSC 机器点击；禁止静态缓存稀释恶意率、边缘与源站 404 双计及把 EU 裸日志拉回境外清洗。
 - **详看细则**：[`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) · 独立专版 [**search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)
 
 ---
@@ -157,5 +157,5 @@ flowchart LR
 | [`docs/01-site-trust-and-inquiry.md`](./docs/01-site-trust-and-inquiry.md) | 静态直出与响应基线、5 类商业模式信任/盲审对照、先落盘后发信、防自动回执滥用与邮件认证 | `M1` `M2` `M3` |
 | [`docs/02-seo-geo-and-analytics.md`](./docs/02-seo-geo-and-analytics.md) | 5 类商业模式 Schema/事件对照、4 梯队搜索与 GEO、免费 CMP 与认证边界、欧美地理分流 + GPC、GTM/GA4 四层防污染与 API 自动化 | `M4` `M5` |
 | [`docs/03-security-ops-and-release.md`](./docs/03-security-ops-and-release.md) | 托管平台 vs 自建 VPS 安全基线、四层防线踩坑、真假爬虫与合规扫描器、地理分流缓存防串、Windows→Linux 发包与独立验包 | `M6` |
-| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | Local-First 工作台架构与多站/零追踪兼容、`gcloud` 与 A/B/C 授权、代理/`doctor` 与回环安全、①–⑨ 模块、6 条防失真口径与前端避坑（亦提供独立专版仓） | `M7` |
+| [`docs/04-search-to-lead-workbench.md`](./docs/04-search-to-lead-workbench.md) | Local-First 工作台架构与多站/零追踪兼容、`gcloud` 与 A/B/C 授权、代理/`doctor` 与回环安全、①–⑨ 模块、8 条防失真口径与前端避坑（亦提供独立专版仓） | `M7` |
 | [`docs/05-pitfalls-and-checklists.md`](./docs/05-pitfalls-and-checklists.md) | 跨模块高频大坑速查表、M1–M7 逐章完整验收清单、人机分工边界、公开/开源前脱敏与密钥防泄露清单 | 全局 |

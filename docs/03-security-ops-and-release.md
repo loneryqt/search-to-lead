@@ -40,18 +40,21 @@
 - **判定真伪只认权威源**：
   - **OpenAI**：官方公布的 JSON IP 段（`openai.com/searchbot.json`、`gptbot.json`、`chatgpt-user.json`）；
   - **Bing**：官方 `bing.com/toolbox/bingbot.json` 或 rDNS `*.search.msn.com`；
-  - **Google**：rDNS `*.googlebot.com` + 正向解析反查（FCrDNS）；
+  - **Google（2026-03 迁址更名预警）**：官方目录已迁至 `/crawling/ipranges/`，核心清单 **`googlebot.json` 已迁址更名为 [`common-crawlers.json`](https://developers.google.com/static/crawling/ipranges/common-crawlers.json)**（另附 `user-triggered-agents.json`；旧路径已弃用，不跟随重定向或长期依赖旧 URL 的脚本可能静默失效或拉取陈旧网段），配合 rDNS `*.googlebot.com` + 正向解析反查（FCrDNS）；
+  - **Anthropic**：官方清单 `https://claude.com/crawling/bots.json`；
+  - **Perplexity**：官方清单 `https://www.perplexity.ai/perplexitybot.json` 与 `https://www.perplexity.ai/perplexity-user.json`（注意是 **`.ai`** 域名）；
   - **CDN 边缘字段**：如 Cloudflare 的 `cf.client.bot`；
-  - **`Web Bot Auth`（IETF 草案 / RFC 9421 HTTP Message Signatures）**：自动化/Agent 请求正从 UA/IP 列表转向非对称密码学签名（例如 OpenAI 的云端浏览/Agent 流量已采用，Cloudflare / Akamai / AWS / Vercel 等边缘已支持验证）。注意它只解决**身份验证**，放行或限流策略仍由站点自行决定。
+  - **`Web Bot Auth`（IETF 草案 / RFC 9421 HTTP Message Signatures）**：定位校准为**高置信度辅助信号**——目前边缘平台与部分先发代理（如 OpenAI Operator、`Google-Agent`）已启用验签，但报道显示主搜索爬虫 `Googlebot` / `Bingbot` 尚未广泛签名，核心白名单仍须以**每日自动拉取的官方 IP JSON + FCrDNS** 为主。
 - **严禁误封合规与可用性扫描器**：若启用了云端 CMP 扫描器（如 `Cookiebot/1.0`，常来自欧洲节点）或合规巡检探针，WAF 与防火墙**必须放行**（否则后台在线检测会报错失效），仅在日志分析与统计看板中单独归栏、不与真人流量混算。
-- **反商业 SEO 侦察爬虫与免费版边缘 WAF 三个实战坑**：
+- **反商业 SEO 侦察爬虫与免费版边缘 WAF 四个实战坑**：
   - **商业情报爬虫常在 CDN `Verified Bot` 白名单内**：像 `AhrefsBot`、`SemrushBot`（含 `SiteAuditBot`）、`MJ12bot`、`DataForSeo`、`DotBot` 等商业 SEO/情报爬虫在部分 CDN（如 Cloudflare）中命中 `cf.client.bot`。若阻断规则习惯性加上 `not cf.client.bot` 会直接失效——针对商业情报/采集工具的自定义 `403` 规则应刻意**不加 `not cf.client.bot`**，并可配合 `robots.txt` 显式 `Disallow: /` 降噪（同时保持 Google / Bing / ChatGPT / Claude / Perplexity 等官方搜索与 AI 助手正常放行）；同时须保持客观预期：WAF + `robots.txt` 可挡住外部工具直抓站内结构与源码，但无法阻止其通过公开搜索引擎结果页（SERP）与第三方外链间接推算公开排名。
-  - **免费套餐限速配额整合**：免费边缘套餐限速规则往往极少（如 Cloudflare Free 全 Zone 仅 1 条 Rate Limiting 规则，固定 `10s` 窗口返回 `429`），建议将 `/api/*` 与非静态 HTML 合并到同一条温和限速规则，并显式排除静态资源路径（如 `/assets/`、`.css`/`.js`）与 `cf.client.bot`。
+  - **Cloudflare 2026-09-15 AI Crawl Control 三分类陷阱**：AI 流量已拆为 **Search / Agent / Training** 并引入 **Accountable** 爬虫认定（Google / Apple / Microsoft）。若选粗暴硬 **`Block`** `Training`，会连带将兼具搜索与训练属性的多用途爬虫（如 `Googlebot` / `Bingbot`）返回 `403`！需拒绝训练并保住搜索收录时，请改选 **`Disallow AI Training`**，并查源站日志核验 `Googlebot` / `OAI-SearchBot` / `Claude-SearchBot` / `PerplexityBot` 稳定返回 `200 OK`。
+  - **免费套餐限速配额整合**：免费边缘套餐限速规则往往极少（如 Cloudflare Free 全 Zone 仅 1 条 Rate Limiting 规则，固定 `10s` 窗口返回 `429`），建议将 `/api/*` 与非静态 HTML 合并时将动态 HTML 阈值放宽至 **`15–20 reqs / 10s` 或优先用 Challenge 动作**（防企业办公楼共享 NAT / 移动 CGNAT 多人同时浏览被误封，严格防刷留给后端表单接口），并显式排除静态资源路径（如 `/assets/`、`.css`/`.js`）与 `cf.client.bot`。
   - **自用批量审计零污染通道**：用本地爬虫或无头浏览器（Screaming Frog / Playwright / Python）自查自家站点时，**严禁为了跑审计临时关掉线上 WAF**，也勿用极短裸 UA（易撞边缘 Browser Integrity Check 返回 `403`）；应采用“标准现代浏览器 UA 前缀 + 专属审计尾标（如 `<Brand>QA/1.0`）”并限速（如每页间隔 ≥ 1.5s），在 WAF 中精确豁免并在日志分析中自动归入 `Self-QA`，既稳定放行又不污染真实访客统计。
 - **源站日志清洗防误杀与高阶扒站器指纹（对接 M7）**：
   - **旧浏览器黑名单正则必须锁死低版本上界**：拦截古董浏览器版本时严禁写高段通配（例如匹配 `<110` 的 Firefox 须严格限制低段上界），否则会随浏览器正常演进把 `Firefox 150+` 等真实新版本访客全数误杀为伪造 UA；
   - **验证爬虫、`Self-QA` 与缺失静态图标必须优先于 `404` 判定**：真实访客浏览器自动请求缺失的 `/favicon.ico` 或 `/apple-touch-icon.png` 触发几次 `404` 属正常现象；若把 `status == 404` 排在静态资源与已核验爬虫之前，极易触发同 IP 连坐把当天正常访客浏览全数抹除；
-  - **绕过“零静态资源”规则的高阶扒站器指纹**：为保护企业办公楼共享 NAT 不宜一刀切封禁高并发，但可用两条零误伤硬指纹自动剥离整站扒站器：① 单秒无 `Referer` 高并发拉取多页，或伴随敏感路径（如 `/.docker/config.json`、`/.env`）探测；② 极短时间按 DOM 顺序遍历全站并同时下载多组 `<picture>` 中的 `.webp` 与降级 `.jpg/.png` 双份图片（真实现代浏览器绝不会同时拉取同一张图的 WebP 与降级 JPG）。
+  - **绕过“零静态资源”规则的高阶扒站器指纹 + 离线 ASN 标注**：为保护企业办公楼共享 NAT 不宜一刀切封禁高并发，但可用两条零误伤硬指纹自动剥离整站扒站器：① 单秒无 `Referer` 高并发拉取多页，或伴随敏感路径（如 `/.docker/config.json`、`/.env`）探测；② 极短时间按 DOM 顺序遍历全站并同时下载多组 `<picture>` 中的 `.webp` 与降级 `.jpg/.png` 双份图片（真实现代浏览器绝不会同时拉取同一张图的 WebP 与降级 JPG）。同时建议在**远端 VPS 内存**接入离线免费 ASN 库（如 `GeoLite2-ASN` / `IPtoASN`），将低速云机房无头浏览器单列 `datacenter_suspected`；基于 **GDPR / *Breyer* 动态 IP 约束**，盐哈希、ASN 查表与聚合须 100% 在 VPS 内存完成，严禁将裸访问日志拉回境外个人电脑。
 
 ---
 

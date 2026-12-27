@@ -2,6 +2,21 @@
 
 本仓库记录的是**蓝图原则、架构决策与实战避坑规则**的演进，不维护绑定特定技术栈的模板代码。
 
+## v1.2.0 · 2026-12-27
+
+同步独立专版仓 `search-to-lead-workbench` `v1.1.0` 审计升级（基于外部深度审查评估与 2026 年末平台变更实测核验）：
+
+- **M4 / M5 上游防污染、AI 双口径与配额边界**：
+  - 纳入 GA4 2026-09 原生 `Hostname Include` 白名单过滤器、冷启动 `Device-based` 报告身份（防 Google Signals 隐私阈值隐藏低样本）、GA4 2026-05 原生 `AI Assistant` + 自定义正则双口径、`Generative AI pages report (BETA)` 口径说明；
+  - 注明 GA4 Consent Mode v2 行为建模门槛（1,000/天×7 天）、Safari ITP 7 天上限及同源 `HttpOnly` Cookie 首次/末次着陆页归因桥；补充 `returnPropertyQuota`（14,000/h 上限）与 `runFunnelReport` `v1alpha` 风险提示。
+- **M6 2026 爬虫生态、AI Crawl Control 与 GDPR 边界**：
+  - 更新 Google 官方 IP 清单至 `common-crawlers.json`（预警旧 `googlebot.json` 已弃用迁址、未跟随重定向易失效或陈旧），补齐 Anthropic `claude.com/crawling/bots.json` 与 Perplexity `perplexity.ai/*.json`，校准 `Web Bot Auth`（RFC 9421）为辅助信号；
+  - 新增 Cloudflare 2026-09-15 AI Crawl Control **`Disallow AI Training`** 避坑（勿误用硬 `Block` 误伤 `Googlebot`）、HTML 限速建议放宽至 `15–20 reqs / 10s` 或 Challenge、离线免费 ASN 标注（`datacenter_suspected`）与 GDPR 动态 IP **VPS 内存清洗**约束。
+- **M7 工作台归因硬锁、GSC 机器点击预警与冷启动路线**：
+  - 链接专版仓新增的栈无关 `schema/sqlite-v1.sql` 与 `tests/golden-fixtures.json`（8 组边界断言）；
+  - 模块 ④ 硬锁 GSC `page` `LEFT JOIN` GA4 `landingPage`（限 `Organic Search / google`，严禁 `pagePath`），模块 ⑥ 升级为同源脱敏归因桥，防失真红线扩至 8 条（新增 **GSC 4 信号机器人“幽灵点击”预警**、**4 天滚动回补 `data_state` + `n < 100` Wilson 95% 区间门控**）；
+  - 明确 Cloudflare Free 套餐 `firewallEventsAdaptive` 限制与短窗 RUM `sampleInterval = 1` 核查，重构为冷启动友好的 **Phase 0 → Phase 3** 落地节奏并同步更新 `DIRECTION.md`、`README.md` 与 `docs/05-pitfalls-and-checklists.md`。
+
 ## v1.1.0 · 2026-12-26
 
 - **独立拆分工作台专版仓库**：

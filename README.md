@@ -6,23 +6,16 @@
 >
 > **已有成熟网站、只想要「本地归因与流量巡检工作台」？** 我们已将 M7 工作台拆出为独立公开专版仓库：[**loneryqt/search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)（纯工作台蓝图与专属 AI 启动指令，不含整站建站步骤，直接按需取用）。
 
-**[阅读主线蓝图 DIRECTION.md](./DIRECTION.md) · [工作台独立专版仓 ↗](https://github.com/loneryqt/search-to-lead-workbench) · [本次更新要点（v1.1.0）](#本次更新要点v110--2026-12-26) · [复制 AI 启动指令](#怎么用3-步交给你的-ai) · [文档地图](#文档地图主线--5-个专题子页) · [CHANGELOG](./CHANGELOG.md) · [LICENSE (MIT)](./LICENSE)**
+**[阅读主线蓝图 DIRECTION.md](./DIRECTION.md) · [工作台独立专版仓 ↗](https://github.com/loneryqt/search-to-lead-workbench) · [本次更新要点（v1.2.0）](#本次更新要点v120--2026-12-27) · [复制 AI 启动指令](#怎么用3-步交给你的-ai) · [文档地图](#文档地图主线--5-个专题子页) · [CHANGELOG](./CHANGELOG.md) · [LICENSE (MIT)](./LICENSE)**
 
 ---
 
-## 本次更新要点（v1.1.0 · 2026-12-26）
+## 本次更新要点（v1.2.0 · 2026-12-27）
 
-- **独立拆分「工作台专版」仓库（按需分流，告别无关建站上下文）**
-  - 新建独立开源专版 [**loneryqt/search-to-lead-workbench**](https://github.com/loneryqt/search-to-lead-workbench)：面向已有网站、只想搭建 Local-First 归因与流量巡检控制台的团队，彻底剥离 M1–M6 建站细节，提供专属 AI 启动指令与 4 篇工作台专题细则；本仓库继续承担 `M1–M7` 全链路独立站建设与归因主线。
-- **M4 AI 搜索 / GEO 口径校准（对齐 2026 官方口径与实证研究）**
-  - 将 `/llms.txt` 降级为「可选、低成本、无害、不当 KPI」；`Content-Signal` 改为按商业模式决策（区分出版商与新品牌 B2B/SaaS，避免盲写 `ai-train=no`）；补齐一手内容、站外实体印证（应对 `query fan-out`）、关键数字时间限定（严禁伪刷新 `<lastmod>`）、Bing AI Performance / GSC / GA4 AI 引荐测量基线、`Web Bot Auth`（RFC 9421）与 `arXiv:2607.14035` 证据强度梯度边界。
-- **M6 边缘反商业爬虫与日志防误杀实战补强**
-  - 沉淀 Cloudflare Free 套餐三大边缘坑（商业 SEO 爬虫多位于 `cf.client.bot` 白名单须单独拦截、全 Zone 单条限速规则合并策略、自用批量审计零污染 `Self-QA` 通道）；
-  - 补入源站日志清洗防误杀铁律（旧浏览器正则锁死低版本上界防误杀 `Firefox 150+`、核验爬虫与缺失静态图标优先于 `404` 判定防同 IP 连坐、WebP+JPG 双图整站扒站器零误伤指纹）。
-- **M7 工作台防失真口径、本地回环安全与跨平台前端避坑**
-  - 沉淀 6 条数据防失真红线（跨层不双计且静态缓存不稀释恶意率、内存盐哈希跨天去重、纯自测地区窗口回退防泄露、UTC/PT 跨时区与半日假警报、系统协议文件剔除与地区代码归一化、同屏一致分子分母与独立纵轴分面），并补齐多站独立基线与零追踪站防 `NaN`；
-  - 补齐本地回环服务安全基线（OAuth 切 `Production` 防 7 天过期、`state` 纯内存先于 `?error=` 校验、Host/Origin/CSRF/CSP、`.env` 原子写回、Windows `ssh` `stdin` 管道防 `ENAMETOOLONG` 与选项注入），以及 `monotoneX` 单调样条、Windows 1px 假滚动条与 `AbortController` 并发守卫。
-- **仓库工程护栏**：新增去私有化的 [`AGENTS.md`](./AGENTS.md) 脱敏与按需加载规则，并在 [`.gitignore`](./.gitignore) 补齐 `.obsidian/` 忽略项。历史版本要点见 [`CHANGELOG.md`](./CHANGELOG.md)。
+- **同步工作台专版 [`search-to-lead-workbench`](https://github.com/loneryqt/search-to-lead-workbench) `v1.1.0` 审计升级**：
+  - **M4 / M5**：新增 GA4 原生 `AI Assistant` + 自定义正则双口径、`Generative AI pages report (BETA)` 边界、**GA4 2026-09 `Hostname Include` 白名单**与冷启动 **`Device-based` 报告身份**、Consent Mode 建模门槛（1,000/天×7 天）与同源 `HttpOnly` 首次/末次着陆页归因桥、`returnPropertyQuota`（14,000/h 上限）与 `runFunnelReport` `v1alpha` 提示；
+  - **M6**：Google 官方 IP 清单迁至 **`common-crawlers.json`**（预警旧路径陈旧网段）、补齐 Anthropic/Perplexity `.ai` JSON、校准 `Web Bot Auth` 为辅助信号、Cloudflare AI Crawl Control 选用 **`Disallow AI Training`** 勿误拦 `Googlebot`、Free 限速放宽保护共享 NAT、离线免费 ASN（`datacenter_suspected`）与 GDPR 动态 IP **VPS 内存清洗**约束；
+  - **M7**：扩展至 **8 条防失真口径**（新增 **GSC 4 信号机器人“幽灵点击”预警**、**4 天滚动回补 `data_state` + `n < 100` Wilson 95% 区间门控**），硬性锁定 **`landingPage` + Google Organic** 关联键，明确 Cloudflare Free `firewallEventsAdaptive` 与短窗 RUM `sampleInterval = 1`，同步冷启动 **Phase 0–3** 路线与栈无关 DDL/测试夹具引用。历史版本要点见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ---
 
